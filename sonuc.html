@@ -2,43 +2,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="icon.png">
 <title>Sonuçlar - OranAvcisi</title>
-<style>:root{--renk:#16a34a}
-body{background:#0f172a;color:#fff;font-family:Arial;padding:16px}h1{text-align:center;color:var(--renk)}
+<style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px}h1{text-align:center}
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
-.menu a.aktif{background:var(--renk)}
+.menu a.aktif{background:#16a34a}
 button{width:100%;padding:16px;font-size:18px;color:#fff;border:0;border-radius:12px;margin-top:8px;font-weight:bold}
 #tema{background:#334155;padding:12px;font-size:17px}#oto{background:#0891b2}#eski{background:#f97316}
-.renkler{display:flex;gap:10px;justify-content:center;margin:12px 0}
-.renkler button{width:44px;height:44px;border-radius:50%;padding:0;margin:0;border:3px solid #fff}
 .kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #facc15;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .kart.tuttu{border-top-color:#16a34a;background:#123524}.kart.tutmadi{border-top-color:#dc2626;background:#3b1212}
-.ist{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid var(--renk);text-align:center;line-height:1.7}
+.ist{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #3b82f6;text-align:center;line-height:1.7}
 .buyuk{font-size:34px;font-weight:bold;color:#facc15}.tarih{font-size:19px;font-weight:bold}.durum{font-weight:bold;font-size:18px}
 .seri{font-size:20px;font-weight:bold;margin-top:6px}
 .butonlar{display:flex;gap:8px;margin-top:10px}.butonlar button{flex:1;padding:14px;font-size:17px;margin-top:0}
 .yesil{background:#16a34a}.kirmizi{background:#dc2626}.gri{background:#475569}
 body.acik{background:#f1f5f9;color:#0f172a}body.acik .kart,body.acik .ist{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 body.acik .kart.tuttu{background:#dcfce7}body.acik .kart.tutmadi{background:#fee2e2}body.acik .buyuk{color:#ca8a04}
-body.acik .menu a{background:#e2e8f0;color:#0f172a}body.acik .menu a.aktif{background:var(--renk);color:#fff}body.acik #tema{background:#e2e8f0;color:#0f172a}
-body.acik .renkler button{border-color:#94a3b8}</style></head>
+body.acik .menu a{background:#e2e8f0;color:#0f172a}body.acik .menu a.aktif{background:#16a34a;color:#fff}body.acik #tema{background:#e2e8f0;color:#0f172a}</style></head>
 <body>
 <div class="menu"><a href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a class="aktif" href="sonuc.html">📋 Sonuçlar</a></div>
 <button id="tema" onclick="temaDegistir()">☀️ AÇIK TEMA</button>
-<div class="renkler">
-<button style="background:#16a34a" onclick="renkSec('#16a34a')"></button>
-<button style="background:#2563eb" onclick="renkSec('#2563eb')"></button>
-<button style="background:#9333ea" onclick="renkSec('#9333ea')"></button>
-<button style="background:#dc2626" onclick="renkSec('#dc2626')"></button>
-<button style="background:#f97316" onclick="renkSec('#f97316')"></button>
-<button style="background:#db2777" onclick="renkSec('#db2777')"></button>
-</div>
 <h1>📋 Sonuçlar</h1>
 <button id="oto" onclick="otoKontrol(true)">🤖 OTOMATİK KONTROL</button>
 <button id="eski" onclick="eskiEkle()">➕ 31.12 KUPONLARINI EKLE</button>
 <div id="ist"></div><div id="s"></div>
 <script>
-function renkSec(r){localStorage.setItem("siteRenk",r);document.documentElement.style.setProperty("--renk",r)}
-renkSec(localStorage.getItem("siteRenk")||"#16a34a");
+localStorage.removeItem("siteRenk");
 function temaAcikMi(){var t=localStorage.getItem("tema");if(t)return t=="acik";var s=new Date().getHours();return s>=7&&s<19}
 function temaUygula(){var a=temaAcikMi();document.body.className=a?"acik":"";document.getElementById("tema").textContent=a?"🌙 KOYU TEMA":"☀️ AÇIK TEMA"}
 function temaDegistir(){localStorage.setItem("tema",temaAcikMi()?"koyu":"acik");temaUygula()}
@@ -146,10 +133,10 @@ async function otoKontrol(bilgi){
 function eskiEkle(){
  var liste=listeAl(),eklendi=false;
  function varMi(y){return liste.some(function(k){return (k.metin||"").indexOf(y)>=0})}
- if(!varMi("31.12 Güvenli")){liste.push({tarih:"31.12.2026",metin:"31.12 Güvenli Kupon 2.23\nAl Ittihad - Al Taawoun -> MS 1\nSonuç: 2-2 (90+7 gol iptal)",durum:"tutmadi"});eklendi=true}
+ if(!varMi("31.12 Güvenli")){liste.push({tarih:"31.12.2026",metin:"31.12 Güvenli Kupon 2.23\nAl Ittihad - 【entity-Al Taawoun¦canonical_name=Al Taawoun】 -> MS 1\nSonuç: 2-2 (90+7 gol iptal)",durum:"tutmadi"});eklendi=true}
  if(!varMi("31.12 5 Oran")){liste.push({tarih:"31.12.2026",metin:"31.12 5 Oran Kuponu 4.61\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst",durum:"bekliyor",maclar:[{ev:"Tivoli Gardens",deplasman:"Tru Juice",secim:"2.5 Üst",tarih:"31.12.2026"}]});eklendi=true}
- if(!varMi("31.12 KG Var")){liste.push({tarih:"31.12.2026",metin:"31.12 KG Var Kuponu 4.39\nAL Ettifaq - AL Fayha 2-1 -> KG Var ✅\nAmmanford - Trefelin 1-3 -> KG Var ✅\nAL Khlood - AL Hazem 1-3 -> KG Var ✅\nAL Ittihad - AL Taawoun 2-2 -> KG Var ✅",durum:"tuttu"});eklendi=true}
- if(!varMi("31.12 Üst Kuponu")){liste.unshift({tarih:"31.12.2026",metin:"31.12 Üst Kuponu 5.37 - TEK MAÇA KALDI ⏳\nAL Ettifaq - AL Fayha 2-1 -> 2.5 Üst ✅\nAmmanford - Trefelin 1-3 -> 2.5 Üst ✅\nAL Khlood - AL Hazem 1-3 -> 2.5 Üst ✅\nAL Ittihad - AL Taawoun 2-2 -> 2.5 Üst ✅\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst ⏳",durum:"bekliyor",maclar:[{ev:"Tivoli Gardens",deplasman:"Tru Juice",secim:"2.5 Üst",tarih:"31.12.2026"}]});eklendi=true}
+ if(!varMi("31.12 KG Var")){liste.push({tarih:"31.12.2026",metin:"31.12 KG Var Kuponu 4.39\nAL Ettifaq - AL Fayha 2-1 -> KG Var ✅\nAmmanford - Trefelin 1-3 -> KG Var ✅\nAL Khlood - AL Hazem 1-3 -> KG Var ✅\nAL Ittihad - 【entity-AL Taawoun¦canonical_name=Al Taawoun】 2-2 -> KG Var ✅",durum:"tuttu"});eklendi=true}
+ if(!varMi("31.12 Üst Kuponu")){liste.unshift({tarih:"31.12.2026",metin:"31.12 Üst Kuponu 5.37 - TEK MAÇA KALDI ⏳\nAL Ettifaq - AL Fayha 2-1 -> 2.5 Üst ✅\nAmmanford - Trefelin 1-3 -> 2.5 Üst ✅\nAL Khlood - AL Hazem 1-3 -> 2.5 Üst ✅\nAL Ittihad - 【entity-AL Taawoun¦canonical_name=Al Taawoun】 2-2 -> 2.5 Üst ✅\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst ⏳",durum:"bekliyor",maclar:[{ev:"Tivoli Gardens",deplasman:"Tru Juice",secim:"2.5 Üst",tarih:"31.12.2026"}]});eklendi=true}
  if(!eklendi){alert("Zaten ekli ✅");return}
  listeYaz(liste);goster();
 }
