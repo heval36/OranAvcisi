@@ -1,15 +1,23 @@
 <!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="background:#0f172a;color:#fff;font-family:Arial;padding:16px;font-size:18px">
+<body style="background:#0f172a;color:#fff;font-family:Arial;padding:16px;font-size:18px;line-height:1.7">
 <div id="s">Çekiliyor...</div>
 <script>
 (async function(){
- var el=document.getElementById("s");
- try{
-  var c=await fetch("https://vd.mackolik.com/livedata?date=31/12/2026");
-  var t=await c.text();
-  var i=t.toLowerCase().indexOf("tivoli");
-  el.innerHTML="Durum: "+c.status+"<br>Uzunluk: "+t.length+"<br>Tivoli yeri: "+i+"<br><br>"+
-   (i>=0?t.slice(Math.max(0,i-200),i+300).replace(/</g,"&lt;"):t.slice(0,500).replace(/</g,"&lt;"));
- }catch(e){el.textContent="HATA: "+e.message}
+ var el=document.getElementById("s"),h="";
+ var adresler=[
+  "https://vd.mackolik.com/livedata?group=0",
+  "https://vd.mackolik.com/livedata?group=0&date=31/12/2026",
+  "https://vd.mackolik.com/livedata?date=31/12/2026&group=1"
+ ];
+ for(var i=0;i<adresler.length;i++){
+  try{
+   var c=await fetch(adresler[i]);
+   var t=await c.text();
+   h+=(i+1)+") Durum "+c.status+" Uzunluk "+t.length+" Tivoli "+t.toLowerCase().indexOf("tivoli")+"<br>";
+   var j=t.toLowerCase().indexOf("tivoli");
+   if(j>=0)h+=t.slice(Math.max(0,j-250),j+250).replace(/</g,"&lt;")+"<br><br>";
+  }catch(e){h+=(i+1)+") HATA "+e.message+"<br>"}
+ }
+ el.innerHTML=h;
 })();
 </script></body></html>
