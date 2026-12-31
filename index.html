@@ -3,7 +3,7 @@
 <title>OranAvcisi</title>
 <style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px}
 h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;margin-top:8px;font-weight:bold}
-#kopya{background:#2563eb}#kaydet{background:#9333ea}
+#kopya{background:#2563eb}#kaydet{background:#9333ea}#whatsapp{background:#128c7e}
 .gunler{display:flex;gap:8px;margin-top:8px}
 .gunler button{flex:1;background:#334155;margin-top:0}
 .gunler button.aktif{background:#f97316}
@@ -31,6 +31,7 @@ h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#1
 <div class="sayilar"><button id="s2" onclick="sayiSec(2)">2 Maç</button><button id="s3" class="aktif" onclick="sayiSec(3)">3 Maç</button><button id="s4" onclick="sayiSec(4)">4 Maç</button><button id="s5" onclick="sayiSec(5)">5 Maç</button></div>
 <button onclick="calistir()">KUPONU ÇALIŞTIR</button>
 <button id="kopya" onclick="kopyala()">📋 KUPONU KOPYALA</button>
+<button id="whatsapp" onclick="paylas()">💬 WHATSAPP'TA PAYLAŞ</button>
 <button id="kaydet" onclick="kaydet()">💾 SONUÇLARA KAYDET</button>
 <div id="s"><div class="kart">Butona bas</div></div>
 <script>
@@ -39,6 +40,7 @@ function gunSec(g){gunFarki=g;document.getElementById("bugunBtn").className=g==0
 function oranSec(o){minOran=o;for(const id of ["o125","o135","o145"])document.getElementById(id).className="";document.getElementById("o"+String(o).replace(".","")).className="aktif";calistir()}
 function sayiSec(n){macSayisi=n;for(const id of ["s2","s3","s4","s5"])document.getElementById(id).className="";document.getElementById("s"+n).className="aktif";calistir()}
 function kopyala(){navigator.clipboard.writeText(duz).then(()=>alert("Kopyalandı ✅"))}
+function paylas(){if(!duz){alert("Önce KUPONU ÇALIŞTIR'a bas");return}window.open("https://wa.me/?text="+encodeURIComponent(duz),"_blank")}
 function kaydet(){
  if(!duz){alert("Önce KUPONU ÇALIŞTIR'a bas");return}
  let liste=JSON.parse(localStorage.getItem("kuponlar")||"[]");
