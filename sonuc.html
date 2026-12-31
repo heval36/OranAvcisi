@@ -2,31 +2,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sonuçlar - OranAvcisi</title>
 <style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px}
-h1{text-align:center}.k{background:#1e293b;padding:14px;border-radius:12px;margin:12px 0;line-height:1.7;font-size:17px}
-.g{color:#4ade80}.r{color:#f87171}.b{color:#facc15}
-.t{color:#4ade80;font-weight:bold;font-size:19px}
-.y{color:#f87171;font-weight:bold;font-size:19px}
-.s{color:#facc15;font-weight:bold;font-size:19px}
+h1{text-align:center}
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
-.menu a.aktif{background:#16a34a}</style></head>
+.menu a.aktif{background:#16a34a}
+.kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #facc15;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.kart.tuttu{border-top-color:#16a34a;background:#123524}
+.kart.tutmadi{border-top-color:#dc2626;background:#3b1212}
+.tarih{font-size:19px;font-weight:bold}
+.durum{font-weight:bold;font-size:18px}
+.butonlar{display:flex;gap:8px;margin-top:10px}
+.butonlar button{flex:1;padding:14px;font-size:17px;color:#fff;border:0;border-radius:10px;font-weight:bold}
+.yesil{background:#16a34a}.kirmizi{background:#dc2626}.gri{background:#475569}</style></head>
 <body>
 <div class="menu"><a href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a class="aktif" href="sonuc.html">📋 Sonuçlar</a></div>
-<h1>📋 SONUÇLAR</h1>
-<div class="k"><b>31.12.2026 - KG VAR - 4.39 oran</b><br>
-<span class="g">✅ Al Ettifaq - Al Fayha 2-1</span><br>
-<span class="g">✅ Ammanford - Trefelin 1-3</span><br>
-<span class="g">✅ Al Khlood - Al Hazem 1-3</span><br>
-<span class="g">✅ Al Ittihad - Al Taawoun 1-1</span><br>
-<span class="t">SONUÇ: TUTTU ✅</span></div>
-<div class="k"><b>31.12.2026 - GÜVENLİ - 2.23 oran</b><br>
-<span class="g">✅ Cartagines - Saprissa 1-1 (2.5 Alt)</span><br>
-<span class="g">✅ Team Cairo - Dayrout 3-2 (MS 1)</span><br>
-<span class="b">⏳ Al Ittihad - Al Taawoun (MS 1)</span><br>
-<span class="s">SONUÇ: BEKLİYOR ⏳</span></div>
-<div class="k"><b>31.12.2026 - 5 ORAN - 4.61 oran</b><br>
-<span class="g">✅ Sohar - Saham 1-1 (2.5 Alt)</span><br>
-<span class="g">✅ Ammanford - Trefelin 1-3 (2.5 Üst)</span><br>
-<span class="g">✅ Cardiff Met. - Barry Town 4-0 (2.5 Üst)</span><br>
-<span class="b">⏳ Tivoli Gardens - Tru Juice 23:00 (2.5 Üst)</span><br>
-<span class="s">SONUÇ: BEKLİYOR ⏳</span></div>
-</body></html>
+<h1>📋 Sonuçlar</h1>
+<div id="s"></div>
+<script>
+function goster(){
+ let liste=JSON.parse(localStorage.getItem("kuponlar")||"[]");
+ const el=document.getElementById("s");
+ if(!liste.length){el.innerHTML='<div class="kart">Henüz kayıt yok.<br>Ana sayfada kuponu çalıştırıp 💾 SONUÇLARA KAYDET\'e bas.</div>';return}
+ el.innerHTML=liste.map((k,i)=>{
+  const yazi=k.durum=="tuttu"?"✅ TUTTU":k.durum=="tutmadi"?"❌ TUTMADI":"⏳ BEKLİYOR";
+  return `<div class="kart ${k.durum}"><div class="tarih">📅 ${k.tarih}</div><div class="durum">${yazi}</div>${k.metin.replace(/</g,"&lt;")}
+  <div class="butonlar"><button class="yesil" onclick="isaretle(${i},'tuttu')">✅ Tuttu</button><button class="kirmizi" onclick="isaretle(${i},'tutmadi')">❌ Tutmadı</button><button class="gri" onclick="sil(${i})">🗑 Sil</button></div></div>`;
+ }).join("");
+}
+function isaretle(i,d){let liste=JSON.parse(localStorage.getItem("kuponlar")||"[]");liste[i].durum=d;localStorage.setItem("kuponlar",JSON.stringify(liste));goster()}
+function sil(i){let liste=JSON.parse(localStorage.getItem("kuponlar")||"[]");liste.splice(i,1);localStorage.setItem("kuponlar",JSON.stringify(liste));goster()}
+goster();
+</script></body></html>
