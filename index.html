@@ -2,7 +2,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OranAvcisi</title>
 <style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px}
-h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px}
+h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;margin-top:8px}
+#kopya{background:#2563eb}
 pre{white-space:pre-wrap;background:#1e293b;padding:14px;border-radius:12px;font-size:16px;line-height:1.6}
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
 .menu a.aktif{background:#16a34a}</style></head>
@@ -10,11 +11,13 @@ pre{white-space:pre-wrap;background:#1e293b;padding:14px;border-radius:12px;font
 <div class="menu"><a class="aktif" href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a href="sonuc.html">📋 Sonuçlar</a></div>
 <h1>🎯 OranAvcisi</h1>
 <button onclick="calistir()">KUPONU ÇALIŞTIR</button>
+<button id="kopya" onclick="kopyala()">📋 KUPONU KOPYALA</button>
 <pre id="s">Butona bas</pre>
 <script>
+function kopyala(){navigator.clipboard.writeText(document.getElementById("s").textContent).then(()=>alert("Kopyalandı ✅"))}
 function market(e,mtid,sov){for(const m of (e.MA||[])){if(m.MTID==mtid&&(sov===undefined||m.SOV==sov)){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;return o}}return{}}
 function probs(o){let r={},s=0;for(let k in o){r[k]=1/o[k];s+=r[k]}for(let k in r)r[k]/=s;return r}
-function kupon(b,sec){if(!sec.length)return "\n"+b+"\nBugün uygun maç kalmadı\n";let t=1,p=1,s="\n"+b+"\n";for(const x of sec){t*=x.odd;p*=x.prob;s+=x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.name+" "+x.odd.toFixed(2)+" (%"+Math.round(x.prob*100)+")\n"}return s+"Toplam Oran: "+t.toFixed(2)+" Tutma: %"+(p*100).toFixed(1)+"\n"}
+function kupon(b,sec){if(!sec.length)return "\n"+b+"\nBugün uygun maç kalmadı\n";let t=1,p=1,s="\n"+b+"\n";for(const x of sec){t*=x.odd;p*=x.prob;s+=x.e.D+" "+x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.name+" "+x.odd.toFixed(2)+" (%"+Math.round(x.prob*100)+")\n"}return s+"Toplam Oran: "+t.toFixed(2)+" Tutma: %"+(p*100).toFixed(1)+"\n"}
 async function calistir(){
  const el=document.getElementById("s");el.textContent="Bülten çekiliyor...";
  try{
