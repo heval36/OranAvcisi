@@ -11,6 +11,7 @@ button{width:100%;padding:16px;font-size:18px;color:#fff;border:0;border-radius:
 .kart.tuttu{border-top-color:#16a34a;background:#123524}.kart.tutmadi{border-top-color:#dc2626;background:#3b1212}
 .ist{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #3b82f6;text-align:center;line-height:1.7}
 .buyuk{font-size:34px;font-weight:bold;color:#facc15}.tarih{font-size:19px;font-weight:bold}.durum{font-weight:bold;font-size:18px}
+.seri{font-size:20px;font-weight:bold;margin-top:6px}
 .butonlar{display:flex;gap:8px;margin-top:10px}.butonlar button{flex:1;padding:14px;font-size:17px;margin-top:0}
 .yesil{background:#16a34a}.kirmizi{background:#dc2626}.gri{background:#475569}
 body.acik{background:#f1f5f9;color:#0f172a}body.acik .kart,body.acik .ist{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -72,13 +73,21 @@ function eskiEkle(){
  if(!eklendi){alert("Zaten ekli ✅");return}
  listeYaz(liste);goster();
 }
+function seriYazi(liste){
+ var biten=liste.filter(function(k){return k.durum!="bekliyor"});
+ if(!biten.length)return "";
+ var ilk=biten[0].durum,sayi=0;
+ for(var i=0;i<biten.length;i++){if(biten[i].durum==ilk)sayi++;else break}
+ if(ilk=="tuttu")return '<div class="seri">🔥 '+sayi+' kupon üst üste tuttu!</div>';
+ return '<div class="seri">❄️ '+sayi+' kupon üst üste yattı, seri yakında döner</div>';
+}
 function goster(){
  var liste=listeAl();
  var tuttu=liste.filter(function(k){return k.durum=="tuttu"}).length;
  var tutmadi=liste.filter(function(k){return k.durum=="tutmadi"}).length;
  var bekliyor=liste.filter(function(k){return k.durum=="bekliyor"}).length;
  var biten=tuttu+tutmadi,yuzde=biten?Math.round(tuttu/biten*100):0;
- document.getElementById("ist").innerHTML='<div class="ist">📊 <b>BAŞARI</b><br><span class="buyuk">%'+yuzde+'</span><br>✅ '+tuttu+' tuttu &nbsp; ❌ '+tutmadi+' tutmadı &nbsp; ⏳ '+bekliyor+' bekliyor<br>Toplam '+liste.length+' kupon</div>';
+ document.getElementById("ist").innerHTML='<div class="ist">📊 <b>BAŞARI</b><br><span class="buyuk">%'+yuzde+'</span><br>✅ '+tuttu+' tuttu &nbsp; ❌ '+tutmadi+' tutmadı &nbsp; ⏳ '+bekliyor+' bekliyor<br>Toplam '+liste.length+' kupon'+seriYazi(liste)+'</div>';
  if(!liste.length){document.getElementById("s").innerHTML='<div class="kart">Henüz kayıt yok.</div>';return}
  document.getElementById("s").innerHTML=liste.map(function(k,i){
   var yazi=k.durum=="tuttu"?"✅ TUTTU":k.durum=="tutmadi"?"❌ TUTMADI":"⏳ BEKLİYOR";
