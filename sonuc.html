@@ -29,6 +29,10 @@ function temaAcikMi(){var t=localStorage.getItem("tema");if(t)return t=="acik";v
 function temaUygula(){var a=temaAcikMi();document.body.className=a?"acik":"";document.getElementById("tema").textContent=a?"🌙 KOYU TEMA":"☀️ AÇIK TEMA"}
 function temaDegistir(){localStorage.setItem("tema",temaAcikMi()?"koyu":"acik");temaUygula()}
 temaUygula();
+function golBildir(m,s){
+ if(navigator.vibrate)navigator.vibrate([300,100,300,100,500]);
+ document.title="⚽ GOL! "+m.ev+" "+s.ev+"-"+s.dep+" "+m.deplasman;
+}
 function listeAl(){try{return JSON.parse(localStorage.getItem("kuponlar")||"[]")}catch(e){return[]}}
 function listeYaz(l){localStorage.setItem("kuponlar",JSON.stringify(l))}
 function konfeti(){var c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);var x=c.getContext("2d"),r=["#16a34a","#facc15","#dc2626","#3b82f6","#f97316"],p=[],i;for(i=0;i<160;i++)p.push({x:Math.random()*c.width,y:-Math.random()*c.height/2,vy:2+Math.random()*4,vx:-2+Math.random()*4,renk:r[i%5]});var bas=Date.now();(function ciz(){x.clearRect(0,0,c.width,c.height);p.forEach(function(q){q.y+=q.vy;q.x+=q.vx;x.fillStyle=q.renk;x.fillRect(q.x,q.y,8,12)});if(Date.now()-bas<3000)requestAnimationFrame(ciz);else c.remove()})()}
@@ -114,6 +118,8 @@ async function otoKontrol(bilgi){
   var hepsi=true,yatti=false;
   for(var j=0;j<k.maclar.length;j++){var m=k.maclar[j],s=await skorBul(m);
    if(!s){hepsi=false;continue}
+   var eski=(m.skor||"").match(/(\d+)-(\d+)/);
+   if(eski&&(s.ev+s.dep)>(+eski[1]+ +eski[2]))golBildir(m,s);
    m.skor=s.ev+"-"+s.dep+(s.canli?" 🔴 CANLI"+(s.dakika?" "+s.dakika:""):"");
    if(s.canli){hepsi=false;continue}
    var sonuc=tuttuMu(m.secim,s);
