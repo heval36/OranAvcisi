@@ -8,8 +8,11 @@ h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#1
 .gunler button{flex:1;background:#334155;margin-top:0}
 .gunler button.aktif{background:#f97316}
 .oranlar{display:flex;gap:8px;margin-top:8px}
-.oranlar button{flex:1;background:#334155;margin-top:0;padding:14px;font-size:17px}
+.oranlar button{flex:1;background:#334155;margin-top:0;padding:14px;font-size:16px}
 .oranlar button.aktif{background:#eab308;color:#000}
+.sayilar{display:flex;gap:8px;margin-top:8px}
+.sayilar button{flex:1;background:#334155;margin-top:0;padding:14px;font-size:16px}
+.sayilar button.aktif{background:#06b6d4;color:#000}
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
 .menu a.aktif{background:#16a34a}
 .kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #16a34a;line-height:1.6}
@@ -25,14 +28,16 @@ h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#1
 <h1>🎯 OranAvcisi</h1>
 <div class="gunler"><button id="bugunBtn" class="aktif" onclick="gunSec(0)">📅 BUGÜN</button><button id="yarinBtn" onclick="gunSec(1)">📅 YARIN</button></div>
 <div class="oranlar"><button id="o125" class="aktif" onclick="oranSec(1.25)">Oran 1.25+</button><button id="o135" onclick="oranSec(1.35)">Oran 1.35+</button><button id="o145" onclick="oranSec(1.45)">Oran 1.45+</button></div>
+<div class="sayilar"><button id="s2" onclick="sayiSec(2)">2 Maç</button><button id="s3" class="aktif" onclick="sayiSec(3)">3 Maç</button><button id="s4" onclick="sayiSec(4)">4 Maç</button><button id="s5" onclick="sayiSec(5)">5 Maç</button></div>
 <button onclick="calistir()">KUPONU ÇALIŞTIR</button>
 <button id="kopya" onclick="kopyala()">📋 KUPONU KOPYALA</button>
 <button id="kaydet" onclick="kaydet()">💾 SONUÇLARA KAYDET</button>
 <div id="s"><div class="kart">Butona bas</div></div>
 <script>
-let duz="",gunFarki=0,minOran=1.25;
+let duz="",gunFarki=0,minOran=1.25,macSayisi=3;
 function gunSec(g){gunFarki=g;document.getElementById("bugunBtn").className=g==0?"aktif":"";document.getElementById("yarinBtn").className=g==1?"aktif":"";calistir()}
 function oranSec(o){minOran=o;for(const id of ["o125","o135","o145"])document.getElementById(id).className="";document.getElementById("o"+String(o).replace(".","")).className="aktif";calistir()}
+function sayiSec(n){macSayisi=n;for(const id of ["s2","s3","s4","s5"])document.getElementById(id).className="";document.getElementById("s"+n).className="aktif";calistir()}
 function kopyala(){navigator.clipboard.writeText(duz).then(()=>alert("Kopyalandı ✅"))}
 function kaydet(){
  if(!duz){alert("Önce KUPONU ÇALIŞTIR'a bas");return}
@@ -73,11 +78,11 @@ async function calistir(){
   hepsi.sort((a,b)=>b.prob-a.prob);ust.sort((a,b)=>b.prob-a.prob);
   let best={},picks=[];for(const x of hepsi)if(!best[x.e.C]){best[x.e.C]=1;picks.push(x)}
   const gunAdi=gunFarki==0?"Bugün":"Yarın";
-  duz=gunAdi+" bültende "+ea.length+" maç var (Oran "+minOran.toFixed(2)+"+)\n";
+  duz=gunAdi+" bültende "+ea.length+" maç var (Oran "+minOran.toFixed(2)+"+, "+macSayisi+" maç)\n";
   let h=`<div class="kart">${gunAdi} bültende <b>${ea.length} maç</b> var</div>`;
-  h+=kupon("✅ GÜVENLİ KUPON","",picks.slice(0,3));
-  h+=kupon("🔥 5 ORAN KUPONU","turuncu",picks.filter(x=>x.odd>=1.45).slice(0,4));
-  h+=kupon("⚽ 2.5 ÜST KUPONU","mavi",ust.slice(0,4));
+  h+=kupon("✅ GÜVENLİ KUPON","",picks.slice(0,macSayisi));
+  h+=kupon("🔥 5 ORAN KUPONU","turuncu",picks.filter(x=>x.odd>=1.45).slice(0,macSayisi));
+  h+=kupon("⚽ 2.5 ÜST KUPONU","mavi",ust.slice(0,macSayisi));
   h+='<div class="kart">Garanti değildir. +18</div>';duz+="\nGaranti değildir. +18";
   el.innerHTML=h;
  }catch(err){el.innerHTML='<div class="kart">Bültene ulaşılamadı: '+err.message+'</div>'}
