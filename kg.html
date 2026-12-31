@@ -2,7 +2,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KG Var - OranAvcisi</title>
 <style>body{background:#0b1f14;color:#fff;font-family:Arial;padding:16px}
-h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px}
+h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;margin-top:8px}
+#kopya{background:#2563eb}
 pre{white-space:pre-wrap;background:#123524;padding:14px;border-radius:12px;font-size:17px;line-height:1.6}
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
 .menu a.aktif{background:#16a34a}</style></head>
@@ -10,8 +11,10 @@ pre{white-space:pre-wrap;background:#123524;padding:14px;border-radius:12px;font
 <div class="menu"><a href="index.html">🏠 Kuponlar</a><a class="aktif" href="kg.html">⚽ KG Var</a><a href="sonuc.html">📋 Sonuçlar</a></div>
 <h1>⚽ KG VAR KUPONU</h1>
 <button onclick="calistir()">KUPONU ÇALIŞTIR</button>
+<button id="kopya" onclick="kopyala()">📋 KUPONU KOPYALA</button>
 <pre id="s">Butona bas</pre>
 <script>
+function kopyala(){navigator.clipboard.writeText(document.getElementById("s").textContent).then(()=>alert("Kopyalandı ✅"))}
 function kg(e){for(const m of (e.MA||[])){if([38,39,41].includes(m.MTID)){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;if(o[1]&&o[2])return o}}return null}
 async function calistir(){
  const el=document.getElementById("s");el.textContent="Bülten çekiliyor...";
@@ -24,7 +27,7 @@ async function calistir(){
   if(!picks.length){el.textContent="Bugün KG maçı kalmadı.\nYarın sabah tekrar dene.";return}
   picks.sort((a,b)=>b.p-a.p);
   let sec=picks.slice(0,4),t=1,p=1,out="Bugün "+ea.length+" maç kaldı\n\n";
-  for(const x of sec){t*=x.odd;p*=x.p;out+=x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> KG Var "+x.odd.toFixed(2)+" (%"+Math.round(x.p*100)+")\n\n"}
+  for(const x of sec){t*=x.odd;p*=x.p;out+=x.e.D+" "+x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> KG Var "+x.odd.toFixed(2)+" (%"+Math.round(x.p*100)+")\n\n"}
   el.textContent=out+"Toplam Oran: "+t.toFixed(2)+"\nTutma İhtimali: %"+(p*100).toFixed(1)+"\n\nGaranti değildir. +18";
  }catch(err){el.textContent="Hata: "+err.message}
 }
