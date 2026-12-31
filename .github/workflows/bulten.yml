@@ -1,0 +1,19 @@
+name: bulten
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+permissions:
+  contents: write
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: curl -s -A "Mozilla/5.0" "https://cdnbulten.nesine.com/api/bulten/getprebultenfull" -o bulten.json
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@bot.com"
+          git add bulten.json
+          git commit -m "bulten" || exit 0
+          git push
