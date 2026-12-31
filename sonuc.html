@@ -41,35 +41,25 @@ async function mackolikSkor(m){
  if(!tarih)return null;
  try{
   if(!mackolikCache[tarih]){
-   var cevap=await fetch("https://vd.mackolik.com/livedata?date="+tarih);
+   var cevap=await fetch("https://vd.mackolik.com/livedata?group=0&date="+tarih);
    mackolikCache[tarih]=await cevap.json();
   }
   var veri=mackolikCache[tarih];
   var ev1=norm(m.ev).split(" ")[0],dep1=norm(m.deplasman).split(" ")[0];
-  var adaylar=[];
+  var bulunan=null;
   (function gez(x){
+   if(bulunan)return;
    if(Array.isArray(x)){
-    var yazilar=x.filter(function(y){return typeof y=="string"});
-    var birlesik=norm(yazilar.join(" "));
-    if(birlesik.indexOf(ev1)>=0&&birlesik.indexOf(dep1)>=0)adaylar.push(x);
+    if(typeof x[2]=="string"&&typeof x[4]=="string"&&norm(x[2]).indexOf(ev1)>=0&&norm(x[4]).indexOf(dep1)>=0){bulunan=x;return}
     x.forEach(gez);
    }else if(x&&typeof x=="object"){Object.keys(x).forEach(function(k){gez(x[k])})}
   })(veri);
-  if(!adaylar.length)return null;
-  adaylar.sort(function(a,b){return a.length-b.length});
-  var satir=adaylar[0];
-  var duz=[];
-  (function topla(x){if(Array.isArray(x))x.forEach(topla);else duz.push(x)})(satir);
-  var skor=null,durum="";
-  duz.forEach(function(y){
-   if(typeof y=="string"){
-    var es=y.trim().match(/^(\d+)\s*-\s*(\d+)$/);
-    if(es&&!skor)skor={ev:+es[1],dep:+es[2]};
-    if(y.trim()=="MS"||/^\d{1,3}$/.test(y.trim())||y.trim()=="İY"||y.trim()=="UZ")durum=y.trim();
-   }
-  });
-  if(durum=="MS")return {ev:skor?skor.ev:0,dep:skor?skor.dep:0,canli:false,dakika:""};
-  if(durum)return {ev:skor?skor.ev:0,dep:skor?skor.dep:0,canli:true,dakika:durum+"'"};
+  if(!bulunan)return null;
+  var kod=bulunan[5],yazi=String(bulunan[6]||""),skorYazi=String(bulunan[7]||"");
+  var es=skorYazi.match(/(\d+)\s*-\s*(\d+)/);
+  var ev=es?+es[1]:0,dep=es?+es[2]:0;
+  if(yazi=="MS"||kod==4||kod==13)return {ev:ev,dep:dep,canli:false,dakika:""};
+  if(kod==1||kod==3||kod==5||kod==20)return {ev:ev,dep:dep,canli:true,dakika:yazi?yazi+"'":""};
   return null;
  }catch(err){return null}
 }
