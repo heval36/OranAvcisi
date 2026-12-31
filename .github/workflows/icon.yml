@@ -1,0 +1,30 @@
+name: icon
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  yap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - run: |
+          python3 - << 'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          im = Image.new("RGB", (512,512), "#0f172a")
+          d = ImageDraw.Draw(im)
+          d.ellipse([106,80,406,380], fill="#dc2626")
+          d.ellipse([151,125,361,335], fill="#ffffff")
+          d.ellipse([194,168,318,292], fill="#dc2626")
+          d.ellipse([230,204,282,256], fill="#facc15")
+          f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 80)
+          d.text((256,450), "OA", font=f, fill="#ffffff", anchor="mm")
+          im.save("icon.png")
+          PY
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add icon.png
+          git commit -m "icon.png" || exit 0
+          git push
