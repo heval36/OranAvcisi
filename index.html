@@ -1,46 +1,42 @@
-<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OranAvcisi</title>
-<style>body{background:#06110b;color:#fff;font-family:Arial;margin:0;padding:20px}h1{color:#22ff88;text-align:center;font-size:42px;margin:10px 0 4px}p{text-align:center;color:#aaa}button{display:block;width:100%;padding:22px;margin:14px 0;border:0;border-radius:18px;background:#12261a;color:#fff;font-size:24px;font-weight:bold;text-align:left}button:active{background:#22ff88;color:#000}.card{background:#0d1f14;border:1px solid #1e4d31;border-radius:18px;padding:18px;margin-top:18px;line-height:1.6}.sel{color:#22ff88;font-weight:bold}.total{font-size:22px;color:#ffdf5d;font-weight:bold;margin-top:12px}small{display:block;text-align:center;color:#777;margin-top:20px}</style></head>
-<body><h1>ORAN AVCISI</h1><p>Bülteni tarar, en güçlü seçimleri kupona dizer.</p>
-<button onclick="run('guvenli')">🛡 GÜVENLİ KUPON<br><small style="text-align:left">En yüksek ihtimalli 3 maç</small></button>
-<button onclick="run('bes')">🎯 5 ORAN KUPONU<br><small style="text-align:left">1.45 ve üzeri oranlı en iyi 4 maç</small></button>
-<button onclick="run('ust')">⚽ 2.5 ÜST KUPONU<br><small style="text-align:left">2.5 üst seçimlerinden en iyi 5 maç</small></button>
-<div id="out"></div><small>Garanti değildir. +18</small>
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OranAvcisi</title>
+<style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px}
+h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px}
+pre{white-space:pre-wrap;background:#1e293b;padding:14px;border-radius:12px;font-size:16px;line-height:1.6}
+.menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
+.menu a.aktif{background:#16a34a}</style></head>
+<body>
+<div class="menu"><a class="aktif" href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a href="sonuc.html">📋 Sonuçlar</a></div>
+<h1>🎯 OranAvcisi</h1>
+<button onclick="calistir()">KUPONU ÇALIŞTIR</button>
+<pre id="s">Butona bas</pre>
 <script>
-let cache=null;
-async function getData(){
- if(cache) return cache;
- const target='https://cdnbulten.nesine.com/api/bulten/getprebultenfull';
- const urls=['bulten.json?t='+Date.now(),'https://api.allorigins.win/raw?url='+encodeURIComponent(target),'https://corsproxy.io/?url='+encodeURIComponent(target),'https://api.codetabs.com/v1/proxy?quest='+target,target];
- for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();if(j&&j.sg&&j.sg.EA){cache=j;return j}}catch(e){}}
- throw new Error('bulten yok');
-}
-function market(e,mtid,sov){for(const m of e.MA||[]){if(m.MTID==mtid&&(sov==null||m.SOV==sov)){let o={};for(const x of m.OCA||[])if(x.O>1)o[x.N]=x.O;return o}}return{}}
-function probs(o){let s=0,r={};for(const k in o){r[k]=1/o[k];s+=r[k]}for(const k in r)r[k]/=s;return r}
-async function run(type){
- const out=document.getElementById('out');out.innerHTML='<div class="card">Bülten çekiliyor...</div>';
+function market(e,mtid,sov){for(const m of (e.MA||[])){if(m.MTID==mtid&&(sov===undefined||m.SOV==sov)){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;return o}}return{}}
+function probs(o){let r={},s=0;for(let k in o){r[k]=1/o[k];s+=r[k]}for(let k in r)r[k]/=s;return r}
+function kupon(b,sec){let t=1,p=1,s="\n"+b+"\n";for(const x of sec){t*=x.odd;p*=x.prob;s+=x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.name+" "+x.odd.toFixed(2)+" (%"+Math.round(x.prob*100)+")\n"}return s+"Toplam Oran: "+t.toFixed(2)+" Tutma: %"+(p*100).toFixed(1)+"\n"}
+async function calistir(){
+ const el=document.getElementById("s");el.textContent="Bülten çekiliyor...";
  try{
-  const data=await getData();const now=Date.now();
-  const ea=data.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>now).sort((a,b)=>a.ESD-b.ESD);
-  let all=[];
+  const d=await (await fetch("bulten.json?v="+Date.now())).json();
+  const now=Date.now();
+  let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>now).sort((a,b)=>a.ESD-b.ESD);
+  let hepsi=[],ust=[];
   for(const e of ea){
-   const ms=market(e,1),ou=market(e,12,2.5),ou15=market(e,20,1.5);
+   let ms=market(e,1),ou=market(e,12,2.5),ou15=market(e,20,1.5);
    if(Object.keys(ms).length<3)continue;
-   const p=probs(ms);let opts=[['MS 1',ms[1],p[1]],['MS 2',ms[3],p[3]]];
-   if(Object.keys(ou).length==2){const q=probs(ou);opts.push(['2.5 Alt',ou[1],q[1]],['2.5 Üst',ou[2],q[2]])}
-   if(Object.keys(ou15).length==2){const q=probs(ou15);opts.push(['1.5 Üst',ou15[2],q[2]])}
-   for(const [name,odd,prob] of opts)if(odd>=1.25&&odd<=2.10)all.push({prob,odd,e,name});
+   let pms=probs(ms),opts=[["MS 1",ms[1],pms[1]],["MS 2",ms[3],pms[3]]];
+   if(Object.keys(ou).length==2){let p=probs(ou);opts.push(["2.5 Alt",ou[1],p[1]],["2.5 Üst",ou[2],p[2]]);if(ou[2]>=1.30&&ou[2]<=1.90)ust.push({prob:p[2],odd:ou[2],e,name:"2.5 Üst"})}
+   if(Object.keys(ou15).length==2){let p=probs(ou15);opts.push(["1.5 Üst",ou15[2],p[2]])}
+   for(const [name,odd,prob] of opts)if(odd>=1.25&&odd<=2.10)hepsi.push({prob,odd,e,name});
   }
-  let best={};
-  for(const x of all.sort((a,b)=>b.prob-a.prob))if(!best[x.e.C])best[x.e.C]=x;
-  let picks=Object.values(best).sort((a,b)=>b.prob-a.prob);
-  let sel,title;
-  if(type=='guvenli'){sel=picks.slice(0,3);title='GÜVENLİ KUPON'}
-  else if(type=='bes'){sel=picks.filter(x=>x.odd>=1.45).slice(0,4);title='5 ORAN KUPONU'}
-  else{let u=all.filter(x=>x.name=='2.5 Üst').sort((a,b)=>b.prob-a.prob);let seen={},s=[];for(const x of u)if(!seen[x.e.C]){seen[x.e.C]=1;s.push(x)}sel=s.slice(0,5);title='2.5 ÜST KUPONU'}
-  let total=1,prob=1,html='<div class="card"><h2>'+title+'</h2>';
-  for(const x of sel){total*=x.odd;prob*=x.prob;html+='<div><b>'+x.e.T+'</b> '+x.e.HN+' - '+x.e.AN+'<br><span class="sel">→ '+x.name+' '+x.odd.toFixed(2)+'</span> (%'+Math.round(x.prob*100)+')</div><hr style="border-color:#1e4d31">'}
-  html+='<div class="total">Toplam Oran: '+total.toFixed(2)+'<br>Tutma İhtimali: %'+(prob*100).toFixed(1)+'</div></div>';
-  out.innerHTML=html;
- }catch(e){out.innerHTML='<div class="card">⚠️ Bültene ulaşılamadı. Tekrar dene.</div>'}
+  hepsi.sort((a,b)=>b.prob-a.prob);ust.sort((a,b)=>b.prob-a.prob);
+  let best={},picks=[];for(const x of hepsi)if(!best[x.e.C]){best[x.e.C]=1;picks.push(x)}
+  let out="Bültende "+ea.length+" maç var\n";
+  out+=kupon("✅ GÜVENLİ KUPON",picks.slice(0,3));
+  out+=kupon("🔥 5 ORAN KUPONU",picks.filter(x=>x.odd>=1.45).slice(0,4));
+  out+=kupon("⚽ 2.5 ÜST KUPONU",ust.slice(0,4));
+  el.textContent=out+"\nGaranti değildir. +18";
+ }catch(err){el.textContent="Bültene ulaşılamadı: "+err.message}
 }
 </script></body></html>
