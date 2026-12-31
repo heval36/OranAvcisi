@@ -17,13 +17,13 @@ async function calistir(){
  const el=document.getElementById("s");el.textContent="Bülten çekiliyor...";
  try{
   const d=await (await fetch("bulten.json?v="+Date.now())).json();
-  const now=Date.now();
-  let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>now).sort((a,b)=>a.ESD-b.ESD);
+  const now=Date.now();const gun=new Date();gun.setHours(23,59,59,999);
+  let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>now&&e.ESD<=gun.getTime()).sort((a,b)=>a.ESD-b.ESD);
   let picks=[];
   for(const e of ea){const o=kg(e);if(!o)continue;const p=(1/o[1])/((1/o[1])+(1/o[2]));if(o[1]>=1.30&&o[1]<=1.90)picks.push({e,odd:o[1],p})}
-  if(!picks.length){el.textContent="KG maçı bulunamadı, sonra tekrar dene.";return}
+  if(!picks.length){el.textContent="Bugün KG maçı kalmadı.\nYarın sabah tekrar dene.";return}
   picks.sort((a,b)=>b.p-a.p);
-  let sec=picks.slice(0,4),t=1,p=1,out="";
+  let sec=picks.slice(0,4),t=1,p=1,out="Bugün "+ea.length+" maç kaldı\n\n";
   for(const x of sec){t*=x.odd;p*=x.p;out+=x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> KG Var "+x.odd.toFixed(2)+" (%"+Math.round(x.p*100)+")\n\n"}
   el.textContent=out+"Toplam Oran: "+t.toFixed(2)+"\nTutma İhtimali: %"+(p*100).toFixed(1)+"\n\nGaranti değildir. +18";
  }catch(err){el.textContent="Hata: "+err.message}
