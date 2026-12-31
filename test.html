@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kaynak Test v9</title>
+<title>escore Test v10</title>
 <style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px;font-size:15px;line-height:1.6;word-break:break-all}
 button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;font-weight:bold}
 .kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0}</style></head>
 <body>
-<h2>🧪 Kaynak Test v9</h2>
+<h2>🧪 escore Test v10</h2>
 <button onclick="test()">TEST ET</button>
 <div id="s"></div>
 <script>
@@ -22,11 +22,10 @@ async function test(){
  var el=document.getElementById("s");
  el.innerHTML='<div class="kart">Deneniyor...</div>';
  var adresler=[
-  ["Sofascore arama","https://www.sofascore.com/api/v1/search/all?q=Tivoli%20Gardens"],
-  ["Sofascore canlı","https://www.sofascore.com/api/v1/sport/football/events/live"],
-  ["FotMob","https://www.fotmob.com/api/matches?date=20261231"],
-  ["Livescore","https://prod-public-api.livescore.com/v1/api/app/date/soccer/20261231/1?locale=en"],
-  ["ESPN","https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=20261231&limit=500"]
+  ["escore ana","https://escore.com/"],
+  ["escore football","https://escore.com/football/"],
+  ["escore api","https://escore.com/api/football/live"],
+  ["escore api2","https://api.escore.com/football/live"]
  ];
  var h="";
  for(var i=0;i<adresler.length;i++){
