@@ -35,6 +35,10 @@ function eskiEkle(){
   liste.push({tarih:"31.12.2026",metin:"31.12 KG Var Kuponu 4.39\nAL Ettifaq - AL Fayha 2-1 -> KG Var ✅\nAmmanford - Trefelin 1-3 -> KG Var ✅\nAL Khlood - AL Hazem 1-3 -> KG Var ✅\nAL Ittihad - AL Taawoun 2-2 -> KG Var ✅",durum:"tuttu"});
   eklendi=true;
  }
+ if(!liste.some(k=>k.metin.includes("31.12 Üst Kuponu"))){
+  liste.unshift({tarih:"31.12.2026",metin:"31.12 Üst Kuponu 5.37 - TEK MAÇA KALDI ⏳\nAL Ettifaq - AL Fayha 2-1 -> 2.5 Üst ✅\nAmmanford - Trefelin 1-3 -> 2.5 Üst ✅\nAL Khlood - AL Hazem 1-3 -> 2.5 Üst ✅\nAL Ittihad - AL Taawoun 2-2 -> 2.5 Üst ✅\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst ⏳",durum:"bekliyor"});
+  eklendi=true;
+ }
  if(!eklendi){alert("Zaten ekli ✅");return}
  localStorage.setItem("kuponlar",JSON.stringify(liste));
  goster();
