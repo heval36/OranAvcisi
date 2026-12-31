@@ -11,7 +11,7 @@ button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;bord
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
 .menu a.aktif{background:#16a34a}
 .kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #16a34a;line-height:1.6}
-.kart.turuncu{border-top-color:#f97316}.kart.mavi{border-top-color:#3b82f6}
+.kart.turuncu{border-top-color:#f97316}.kart.mavi{border-top-color:#3b82f6}.kart.iki{border:3px solid #facc15}
 .kart.banko{background:#3a2f05;border:3px solid #facc15;text-align:center}
 .kart.detay{border:3px solid #06b6d4}
 .banko .baslik{font-size:26px;color:#facc15}.banko .takimlar{font-size:22px;font-weight:bold;margin:8px 0}
@@ -92,6 +92,18 @@ function kupon(b,renk,sec){
  kayitlar.push({metin:metin,maclar:km});
  return h;
 }
+function ikiOranSec(picks){
+ var havuz=picks.slice(0,30),enIyi=null,enPuan=-1;
+ function dene(sec){
+  var t=1,p=1;sec.forEach(function(x){t*=x.odd;p*=x.prob});
+  if(t<1.90||t>2.30)return;
+  var puan=p-Math.abs(t-2.05)*0.5;
+  if(puan>enPuan){enPuan=puan;enIyi=sec}
+ }
+ for(var i=0;i<havuz.length;i++)for(var j=i+1;j<havuz.length;j++)dene([havuz[i],havuz[j]]);
+ if(!enIyi)for(var a=0;a<havuz.length;a++)for(var b=a+1;b<havuz.length;b++)for(var c=b+1;c<havuz.length;c++)dene([havuz[a],havuz[b],havuz[c]]);
+ return enIyi||[];
+}
 async function calistir(){
  var el=document.getElementById("s");el.innerHTML='<div class="kart">Bülten çekiliyor...</div>';duz="";kayitlar=[];
  try{
@@ -118,6 +130,7 @@ async function calistir(){
   if(picks.length){var b=picks[0];
    h+='<div class="kart banko" onclick="detay('+b.e.C+')"><div class="baslik">⭐ GÜNÜN BANKOSU ⭐</div><span class="kod">Kod: '+b.e.C+'</span> 📅 '+b.e.D+' '+b.e.T+'<div class="takimlar">'+b.e.HN+' - '+b.e.AN+'</div><span class="secim">➡ '+b.name+'</span><br><span class="oran">'+b.odd.toFixed(2)+'</span> (%'+Math.round(b.prob*100)+')</div>';
    duz+="\n⭐ GÜNÜN BANKOSU: Kod: "+b.e.C+" "+b.e.HN+" - "+b.e.AN+" -> "+b.name+" "+b.odd.toFixed(2)+"\n";}
+  h+=kupon("🎯 GÜNLÜK 2 ORAN KUPONU","iki",ikiOranSec(picks));
   h+=kupon("✅ GÜVENLİ KUPON","",picks.slice(0,macSayisi));
   h+=kupon("🔥 5 ORAN KUPONU","turuncu",picks.filter(function(x){return x.odd>=1.45}).slice(0,macSayisi));
   h+=kupon("⚽ 2.5 ÜST KUPONU","mavi",ust.slice(0,macSayisi));
