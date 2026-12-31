@@ -1,23 +1,36 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="background:#0f172a;color:#fff;font-family:Arial;padding:16px;font-size:18px;line-height:1.7">
-<div id="s">Çekiliyor...</div>
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Footboom Test</title>
+<style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px;font-size:17px;line-height:1.6;word-break:break-all}
+button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;font-weight:bold}
+.kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0}</style></head>
+<body>
+<h2>🧪 Footboom Test</h2>
+<button onclick="test()">TEST ET</button>
+<div id="s"></div>
 <script>
-(async function(){
- var el=document.getElementById("s"),h="";
- var adresler=[
-  "https://vd.mackolik.com/livedata?group=0",
-  "https://vd.mackolik.com/livedata?group=0&date=31/12/2026",
-  "https://vd.mackolik.com/livedata?date=31/12/2026&group=1"
- ];
- for(var i=0;i<adresler.length;i++){
-  try{
-   var c=await fetch(adresler[i]);
-   var t=await c.text();
-   h+=(i+1)+") Durum "+c.status+" Uzunluk "+t.length+" Tivoli "+t.toLowerCase().indexOf("tivoli")+"<br>";
-   var j=t.toLowerCase().indexOf("tivoli");
-   if(j>=0)h+=t.slice(Math.max(0,j-250),j+250).replace(/</g,"&lt;")+"<br><br>";
-  }catch(e){h+=(i+1)+") HATA "+e.message+"<br>"}
+async function dene(url){
+ try{
+  var c=await fetch(url);
+  var t=await c.text();
+  return "✅ "+url+"<br>Durum: "+c.status+" Uzunluk: "+t.length+"<br>"+t.slice(0,300).replace(/</g,"&lt;");
+ }catch(e){
+  return "❌ "+url+"<br>Hata: "+e.message;
  }
- el.innerHTML=h;
-})();
+}
+async function test(){
+ var el=document.getElementById("s");
+ el.innerHTML='<div class="kart">Deneniyor...</div>';
+ var adresler=[
+  "https://www.footboom1.com/football/live",
+  "https://www.footboom1.com/football/",
+  "https://footboom1.com/football/live"
+ ];
+ var h="";
+ for(var i=0;i<adresler.length;i++){
+  h+='<div class="kart">'+await dene(adresler[i])+'</div>';
+  el.innerHTML=h;
+ }
+}
+test();
 </script></body></html>
