@@ -8,6 +8,7 @@
 <style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px}
 h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;margin-top:8px;font-weight:bold}
 #kopya{background:#2563eb}#kaydet{background:#9333ea}#whatsapp{background:#128c7e}
+#tema{background:#334155;padding:12px;font-size:17px}
 .gunler{display:flex;gap:8px;margin-top:8px}
 .gunler button{flex:1;background:#334155;margin-top:0}
 .gunler button.aktif{background:#f97316}
@@ -26,9 +27,21 @@ h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#1
 .kod{background:#facc15;color:#000;font-weight:bold;padding:2px 8px;border-radius:6px}
 .secim{color:#4ade80;font-weight:bold;font-size:18px}
 .oran{font-size:22px;font-weight:bold;color:#facc15}
-.toplam{font-size:19px;font-weight:bold;margin-top:10px}</style></head>
+.toplam{font-size:19px;font-weight:bold;margin-top:10px}
+body.acik{background:#f1f5f9;color:#0f172a}
+body.acik .kart{background:#ffffff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+body.acik .mac{border-bottom:1px solid #e2e8f0}
+body.acik .secim{color:#15803d}
+body.acik .oran{color:#ca8a04}
+body.acik .menu a{background:#e2e8f0;color:#0f172a}
+body.acik .menu a.aktif{background:#16a34a;color:#fff}
+body.acik .gunler button,body.acik .oranlar button,body.acik .sayilar button,body.acik #tema{background:#e2e8f0;color:#0f172a}
+body.acik .gunler button.aktif{background:#f97316;color:#fff}
+body.acik .oranlar button.aktif{background:#eab308;color:#000}
+body.acik .sayilar button.aktif{background:#06b6d4;color:#000}</style></head>
 <body>
 <div class="menu"><a class="aktif" href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a href="sonuc.html">📋 Sonuçlar</a></div>
+<button id="tema" onclick="temaDegistir()">☀️ AÇIK TEMA</button>
 <h1>🎯 OranAvcisi</h1>
 <div class="gunler"><button id="bugunBtn" class="aktif" onclick="gunSec(0)">📅 BUGÜN</button><button id="yarinBtn" onclick="gunSec(1)">📅 YARIN</button></div>
 <div class="oranlar"><button id="o125" class="aktif" onclick="oranSec(1.25)">Oran 1.25+</button><button id="o135" onclick="oranSec(1.35)">Oran 1.35+</button><button id="o145" onclick="oranSec(1.45)">Oran 1.45+</button></div>
@@ -40,6 +53,9 @@ h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#1
 <div id="s"><div class="kart">Butona bas</div></div>
 <script>
 let duz="",gunFarki=0,minOran=1.25,macSayisi=3;
+function temaUygula(){const acik=localStorage.getItem("tema")=="acik";document.body.className=acik?"acik":"";document.getElementById("tema").textContent=acik?"🌙 KOYU TEMA":"☀️ AÇIK TEMA"}
+function temaDegistir(){localStorage.setItem("tema",localStorage.getItem("tema")=="acik"?"koyu":"acik");temaUygula()}
+temaUygula();
 function gunSec(g){gunFarki=g;document.getElementById("bugunBtn").className=g==0?"aktif":"";document.getElementById("yarinBtn").className=g==1?"aktif":"";calistir()}
 function oranSec(o){minOran=o;for(const id of ["o125","o135","o145"])document.getElementById(id).className="";document.getElementById("o"+String(o).replace(".","")).className="aktif";calistir()}
 function sayiSec(n){macSayisi=n;for(const id of ["s2","s3","s4","s5"])document.getElementById(id).className="";document.getElementById("s"+n).className="aktif";calistir()}
