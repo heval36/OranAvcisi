@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="background:#0f172a;color:#fff;font-family:Arial;padding:16px;font-size:18px">
+<div id="s">Çekiliyor...</div>
+<script>
+(async function(){
+ var el=document.getElementById("s");
+ try{
+  var c=await fetch("https://vd.mackolik.com/livedata?date=31/12/2026");
+  var t=await c.text();
+  var i=t.toLowerCase().indexOf("tivoli");
+  el.innerHTML="Durum: "+c.status+"<br>Uzunluk: "+t.length+"<br>Tivoli yeri: "+i+"<br><br>"+
+   (i>=0?t.slice(Math.max(0,i-200),i+300).replace(/</g,"&lt;"):t.slice(0,500).replace(/</g,"&lt;"));
+ }catch(e){el.textContent="HATA: "+e.message}
+})();
+</script></body></html>
