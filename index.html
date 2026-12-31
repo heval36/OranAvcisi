@@ -13,6 +13,7 @@ h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#1
 .kart.turuncu{border-top-color:#f97316}.kart.mavi{border-top-color:#3b82f6}
 .baslik{font-size:21px;font-weight:bold;margin-bottom:8px}
 .mac{border-bottom:1px solid #334155;padding:8px 0}
+.kod{background:#facc15;color:#000;font-weight:bold;padding:2px 8px;border-radius:6px}
 .secim{color:#4ade80;font-weight:bold;font-size:18px}
 .oran{font-size:22px;font-weight:bold;color:#facc15}
 .toplam{font-size:19px;font-weight:bold;margin-top:10px}</style></head>
@@ -33,8 +34,8 @@ function kupon(b,renk,sec){
  if(!sec.length){duz+="\n"+b+"\nUygun maç yok\n";return `<div class="kart ${renk}"><div class="baslik">${b}</div>Uygun maç yok</div>`}
  let t=1,p=1,h=`<div class="kart ${renk}"><div class="baslik">${b}</div>`;duz+="\n"+b+"\n";
  for(const x of sec){t*=x.odd;p*=x.prob;
-  h+=`<div class="mac">📅 ${x.e.D} ${x.e.T}<br><b>${x.e.HN} - ${x.e.AN}</b><br><span class="secim">➡ ${x.name}</span> <span class="oran">${x.odd.toFixed(2)}</span> (%${Math.round(x.prob*100)})</div>`;
-  duz+=x.e.D+" "+x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.name+" "+x.odd.toFixed(2)+" (%"+Math.round(x.prob*100)+")\n";}
+  h+=`<div class="mac"><span class="kod">Kod: ${x.e.C}</span> 📅 ${x.e.D} ${x.e.T}<br><b>${x.e.HN} - ${x.e.AN}</b><br><span class="secim">➡ ${x.name}</span> <span class="oran">${x.odd.toFixed(2)}</span> (%${Math.round(x.prob*100)})</div>`;
+  duz+="Kod: "+x.e.C+" "+x.e.D+" "+x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.name+" "+x.odd.toFixed(2)+" (%"+Math.round(x.prob*100)+")\n";}
  h+=`<div class="toplam">Toplam Oran: <span class="oran">${t.toFixed(2)}</span><br>Tutma: %${(p*100).toFixed(1)}</div></div>`;
  duz+="Toplam Oran: "+t.toFixed(2)+" Tutma: %"+(p*100).toFixed(1)+"\n";return h;
 }
