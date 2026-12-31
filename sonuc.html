@@ -5,6 +5,7 @@
 h1{text-align:center}
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
 .menu a.aktif{background:#16a34a}
+#eski{width:100%;padding:16px;font-size:18px;background:#f97316;color:#fff;border:0;border-radius:12px;margin-top:8px;font-weight:bold}
 .kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #facc15;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .kart.tuttu{border-top-color:#16a34a;background:#123524}
 .kart.tutmadi{border-top-color:#dc2626;background:#3b1212}
@@ -18,9 +19,18 @@ h1{text-align:center}
 <body>
 <div class="menu"><a href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a class="aktif" href="sonuc.html">📋 Sonuçlar</a></div>
 <h1>📋 Sonuçlar</h1>
+<button id="eski" onclick="eskiEkle()">➕ 31.12 KUPONLARINI EKLE</button>
 <div id="ist"></div>
 <div id="s"></div>
 <script>
+function eskiEkle(){
+ let liste=JSON.parse(localStorage.getItem("kuponlar")||"[]");
+ if(liste.some(k=>k.metin.includes("31.12 Güvenli"))){alert("Zaten ekli ✅");return}
+ liste.push({tarih:"31.12.2026",metin:"31.12 Güvenli Kupon 2.23\nAl Ittihad - Al Taawoun -> MS 1\nSonuç: 2-2",durum:"tutmadi"});
+ liste.push({tarih:"31.12.2026",metin:"31.12 5 Oran Kuponu 4.61\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst",durum:"bekliyor"});
+ localStorage.setItem("kuponlar",JSON.stringify(liste));
+ goster();
+}
 function goster(){
  let liste=JSON.parse(localStorage.getItem("kuponlar")||"[]");
  const el=document.getElementById("s"),ist=document.getElementById("ist");
@@ -30,7 +40,7 @@ function goster(){
  let biten=tuttu+tutmadi;
  let yuzde=biten?Math.round(tuttu/biten*100):0;
  ist.innerHTML=`<div class="istatistik">📊 <b>BAŞARI</b><br><span class="buyuk">%${yuzde}</span><br>✅ ${tuttu} tuttu &nbsp; ❌ ${tutmadi} tutmadı &nbsp; ⏳ ${bekliyor} bekliyor<br>Toplam ${liste.length} kupon</div>`;
- if(!liste.length){el.innerHTML='<div class="kart">Henüz kayıt yok.<br>Ana sayfada kuponu çalıştırıp 💾 SONUÇLARA KAYDET\'e bas.</div>';return}
+ if(!liste.length){el.innerHTML='<div class="kart">Henüz kayıt yok.</div>';return}
  el.innerHTML=liste.map((k,i)=>{
   const yazi=k.durum=="tuttu"?"✅ TUTTU":k.durum=="tutmadi"?"❌ TUTMADI":"⏳ BEKLİYOR";
   return `<div class="kart ${k.durum}"><div class="tarih">📅 ${k.tarih}</div><div class="durum">${yazi}</div>${k.metin.replace(/</g,"&lt;")}
