@@ -1,10 +1,13 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" type="image/png" href="icon.png">
 <title>Sonuçlar - OranAvcisi</title>
 <style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px}
 h1{text-align:center}
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
 .menu a.aktif{background:#16a34a}
+#tema{width:100%;background:#334155;color:#fff;padding:12px;font-size:17px;border:0;border-radius:12px;margin-top:8px;font-weight:bold}
 #eski{width:100%;padding:16px;font-size:18px;background:#f97316;color:#fff;border:0;border-radius:12px;margin-top:8px;font-weight:bold}
 .kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #facc15;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .kart.tuttu{border-top-color:#16a34a;background:#123524}
@@ -15,14 +18,27 @@ h1{text-align:center}
 .durum{font-weight:bold;font-size:18px}
 .butonlar{display:flex;gap:8px;margin-top:10px}
 .butonlar button{flex:1;padding:14px;font-size:17px;color:#fff;border:0;border-radius:10px;font-weight:bold}
-.yesil{background:#16a34a}.kirmizi{background:#dc2626}.gri{background:#475569}</style></head>
+.yesil{background:#16a34a}.kirmizi{background:#dc2626}.gri{background:#475569}
+body.acik{background:#f1f5f9;color:#0f172a}
+body.acik .kart{background:#ffffff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+body.acik .kart.tuttu{background:#dcfce7}
+body.acik .kart.tutmadi{background:#fee2e2}
+body.acik .istatistik{background:#ffffff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+body.acik .buyuk{color:#ca8a04}
+body.acik .menu a{background:#e2e8f0;color:#0f172a}
+body.acik .menu a.aktif{background:#16a34a;color:#fff}
+body.acik #tema{background:#e2e8f0;color:#0f172a}</style></head>
 <body>
 <div class="menu"><a href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a class="aktif" href="sonuc.html">📋 Sonuçlar</a></div>
+<button id="tema" onclick="temaDegistir()">☀️ AÇIK TEMA</button>
 <h1>📋 Sonuçlar</h1>
 <button id="eski" onclick="eskiEkle()">➕ 31.12 KUPONLARINI EKLE</button>
 <div id="ist"></div>
 <div id="s"></div>
 <script>
+function temaUygula(){const acik=localStorage.getItem("tema")=="acik";document.body.className=acik?"acik":"";document.getElementById("tema").textContent=acik?"🌙 KOYU TEMA":"☀️ AÇIK TEMA"}
+function temaDegistir(){localStorage.setItem("tema",localStorage.getItem("tema")=="acik"?"koyu":"acik");temaUygula()}
+temaUygula();
 function eskiEkle(){
  let liste=JSON.parse(localStorage.getItem("kuponlar")||"[]");
  let eklendi=false;
