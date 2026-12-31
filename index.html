@@ -1,3 +1,4 @@
+
 <!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f172a">
@@ -55,23 +56,8 @@ body.acik .sayilar button.aktif{background:#06b6d4;color:#000}</style></head>
 <button id="kaydet" onclick="kaydet()">💾 SONUÇLARA KAYDET</button>
 <div id="s"><div class="kart">Butona bas</div></div>
 <script>
-let duz="",gunFarki=0,minOran=1.25,macSayisi=3;
-const sozler=[
-"🎯 Sabır, en iyi orandır.",
-"🍀 Şans, hazırlıklı olanı sever.",
-"⚽ Tek maça kalmak da bir heyecandır.",
-"🧠 Kupon akılla kurulur, kalple beklenir.",
-"🔥 Bugün o gün olabilir.",
-"📊 İstatistik yalan söylemez, ama futbol sürprizi sever.",
-"🏆 Kazanan, vazgeçmeyendir.",
-"💪 Az maç, çok huzur.",
-"🌙 Gece kuponu, sabah umudu.",
-"🎲 Risk almayan, oran göremez.",
-"⭐ Banko diye bir şey yoktur, ihtimal vardır.",
-"🚀 Küçük oran, büyük sevinç.",
-"🧭 Yönün belli olsun, kuponun net olsun.",
-"🍵 Çayını koy, maçını bekle."
-];
+let duz="",gunFarki=0,minOran=1.25,macSayisi=3,kayitlar=[];
+const sozler=["🎯 Sabır, en iyi orandır.","🍀 Şans, hazırlıklı olanı sever.","⚽ Tek maça kalmak da bir heyecandır.","🧠 Kupon akılla kurulur, kalple beklenir.","🔥 Bugün o gün olabilir.","📊 İstatistik yalan söylemez, ama futbol sürprizi sever.","🏆 Kazanan, vazgeçmeyendir.","💪 Az maç, çok huzur.","🌙 Gece kuponu, sabah umudu.","🎲 Risk almayan, oran göremez.","⭐ Banko diye bir şey yoktur, ihtimal vardır.","🚀 Küçük oran, büyük sevinç.","🧭 Yönün belli olsun, kuponun net olsun.","🍵 Çayını koy, maçını bekle."];
 (function(){const gun=Math.floor(Date.now()/86400000);document.getElementById("soz").textContent=sozler[gun%sozler.length]})();
 function temaUygula(){const acik=localStorage.getItem("tema")=="acik";document.body.className=acik?"acik":"";document.getElementById("tema").textContent=acik?"🌙 KOYU TEMA":"☀️ AÇIK TEMA"}
 function temaDegistir(){localStorage.setItem("tema",localStorage.getItem("tema")=="acik"?"koyu":"acik");temaUygula()}
@@ -82,26 +68,33 @@ function sayiSec(n){macSayisi=n;for(const id of ["s2","s3","s4","s5"])document.g
 function kopyala(){navigator.clipboard.writeText(duz).then(()=>alert("Kopyalandı ✅"))}
 function paylas(){if(!duz){alert("Önce KUPONU ÇALIŞTIR'a bas");return}window.open("https://wa.me/?text="+encodeURIComponent(duz),"_blank")}
 function kaydet(){
- if(!duz){alert("Önce KUPONU ÇALIŞTIR'a bas");return}
+ if(!kayitlar.length){alert("Önce KUPONU ÇALIŞTIR'a bas");return}
  let liste=JSON.parse(localStorage.getItem("kuponlar")||"[]");
  const tarih=new Date();tarih.setDate(tarih.getDate()+gunFarki);
- liste.unshift({tarih:tarih.toLocaleDateString("tr-TR"),metin:duz,durum:"bekliyor"});
+ for(const k of [...kayitlar].reverse())
+  liste.unshift({tarih:tarih.toLocaleDateString("tr-TR"),metin:k.metin,durum:"bekliyor",maclar:k.maclar});
  localStorage.setItem("kuponlar",JSON.stringify(liste));
- alert("Kaydedildi ✅ Sonuçlar sayfasına bak");
+ alert(kayitlar.length+" kupon ayrı ayrı kaydedildi ✅ Sonuçlar sayfasına bak");
 }
 function market(e,mtid,sov){for(const m of (e.MA||[])){if(m.MTID==mtid&&(sov===undefined||m.SOV==sov)){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;return o}}return{}}
 function probs(o){let r={},s=0;for(let k in o){r[k]=1/o[k];s+=r[k]}for(let k in r)r[k]/=s;return r}
 function kupon(b,renk,sec){
  if(!sec.length){duz+="\n"+b+"\nUygun maç yok\n";return `<div class="kart ${renk}"><div class="baslik">${b}</div>Uygun maç yok</div>`}
- let t=1,p=1,h=`<div class="kart ${renk}"><div class="baslik">${b}</div>`;duz+="\n"+b+"\n";
+ let t=1,p=1,h=`<div class="kart ${renk}"><div class="baslik">${b}</div>`,metin=b+"\n",maclar=[];
+ duz+="\n"+b+"\n";
  for(const x of sec){t*=x.odd;p*=x.prob;
+  maclar.push({ev:x.e.HN,deplasman:x.e.AN,secim:x.name,tarih:x.e.D,saat:x.e.T});
   h+=`<div class="mac"><span class="kod">Kod: ${x.e.C}</span> 📅 ${x.e.D} ${x.e.T}<br><b>${x.e.HN} - ${x.e.AN}</b><br><span class="secim">➡ ${x.name}</span> <span class="oran">${x.odd.toFixed(2)}</span> (%${Math.round(x.prob*100)})</div>`;
-  duz+="Kod: "+x.e.C+" "+x.e.D+" "+x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.name+" "+x.odd.toFixed(2)+" (%"+Math.round(x.prob*100)+")\n";}
+  const satir="Kod: "+x.e.C+" "+x.e.D+" "+x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.name+" "+x.odd.toFixed(2)+" (%"+Math.round(x.prob*100)+")\n";
+  duz+=satir;metin+=satir;}
  h+=`<div class="toplam">Toplam Oran: <span class="oran">${t.toFixed(2)}</span><br>Tutma: %${(p*100).toFixed(1)}</div></div>`;
- duz+="Toplam Oran: "+t.toFixed(2)+" Tutma: %"+(p*100).toFixed(1)+"\n";return h;
+ duz+="Toplam Oran: "+t.toFixed(2)+" Tutma: %"+(p*100).toFixed(1)+"\n";
+ metin+="Toplam Oran: "+t.toFixed(2)+" Tutma: %"+(p*100).toFixed(1);
+ kayitlar.push({metin,maclar});
+ return h;
 }
 async function calistir(){
- const el=document.getElementById("s");el.innerHTML='<div class="kart">Bülten çekiliyor...</div>';duz="";
+ const el=document.getElementById("s");el.innerHTML='<div class="kart">Bülten çekiliyor...</div>';duz="";kayitlar=[];
  try{
   const d=await (await fetch("bulten.json?v="+Date.now())).json();
   const bas=new Date();bas.setDate(bas.getDate()+gunFarki);bas.setHours(0,0,0,0);
