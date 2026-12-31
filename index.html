@@ -46,8 +46,9 @@ body.acik .sira.sayi button.aktif{background:#06b6d4;color:#000}</style></head>
 var duz="",gunFarki=0,minOran=1.25,macSayisi=3,kayitlar=[],maclar=[];
 var sozler=["🎯 Sabır, en iyi orandır.","🍀 Şans, hazırlıklı olanı sever.","⚽ Tek maça kalmak da bir heyecandır.","🧠 Kupon akılla kurulur, kalple beklenir.","🔥 Bugün o gün olabilir.","🏆 Kazanan, vazgeçmeyendir.","💪 Az maç, çok huzur.","🌙 Gece kuponu, sabah umudu.","⭐ Banko diye bir şey yoktur, ihtimal vardır.","🚀 Küçük oran, büyük sevinç.","🍵 Çayını koy, maçını bekle."];
 document.getElementById("soz").textContent=sozler[Math.floor(Date.now()/86400000)%sozler.length];
-function temaUygula(){var a=localStorage.getItem("tema")=="acik";document.body.className=a?"acik":"";document.getElementById("tema").textContent=a?"🌙 KOYU TEMA":"☀️ AÇIK TEMA"}
-function temaDegistir(){localStorage.setItem("tema",localStorage.getItem("tema")=="acik"?"koyu":"acik");temaUygula()}
+function temaAcikMi(){var t=localStorage.getItem("tema");if(t)return t=="acik";var s=new Date().getHours();return s>=7&&s<19}
+function temaUygula(){var a=temaAcikMi();document.body.className=a?"acik":"";document.getElementById("tema").textContent=a?"🌙 KOYU TEMA":"☀️ AÇIK TEMA"}
+function temaDegistir(){localStorage.setItem("tema",temaAcikMi()?"koyu":"acik");temaUygula()}
 temaUygula();
 function gunSec(g){gunFarki=g;document.getElementById("bugunBtn").className=g==0?"aktif":"";document.getElementById("yarinBtn").className=g==1?"aktif":"";calistir()}
 function oranSec(o){minOran=o;["o125","o135","o145"].forEach(function(id){document.getElementById(id).className=""});document.getElementById("o"+String(o).replace(".","")).className="aktif";calistir()}
