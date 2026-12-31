@@ -4,6 +4,9 @@
 <style>body{background:#0b1f14;color:#fff;font-family:Arial;padding:16px}
 h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;margin-top:8px;font-weight:bold}
 #kopya{background:#2563eb}
+.gunler{display:flex;gap:8px;margin-top:8px}
+.gunler button{flex:1;background:#334155;margin-top:0}
+.gunler button.aktif{background:#f97316}
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
 .menu a.aktif{background:#16a34a}
 .kart{background:#123524;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #16a34a;line-height:1.6}
@@ -15,25 +18,30 @@ h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#1
 <body>
 <div class="menu"><a href="index.html">🏠 Kuponlar</a><a class="aktif" href="kg.html">⚽ KG Var</a><a href="sonuc.html">📋 Sonuçlar</a></div>
 <h1>⚽ KG VAR KUPONU</h1>
+<div class="gunler"><button id="bugunBtn" class="aktif" onclick="gunSec(0)">📅 BUGÜN</button><button id="yarinBtn" onclick="gunSec(1)">📅 YARIN</button></div>
 <button onclick="calistir()">KUPONU ÇALIŞTIR</button>
 <button id="kopya" onclick="kopyala()">📋 KUPONU KOPYALA</button>
 <div id="s"><div class="kart">Butona bas</div></div>
 <script>
-let duz="";
+let duz="",gunFarki=0;
+function gunSec(g){gunFarki=g;document.getElementById("bugunBtn").className=g==0?"aktif":"";document.getElementById("yarinBtn").className=g==1?"aktif":"";calistir()}
 function kopyala(){navigator.clipboard.writeText(duz).then(()=>alert("Kopyalandı ✅"))}
 function kg(e){for(const m of (e.MA||[])){if([38,39,41].includes(m.MTID)){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;if(o[1]&&o[2])return o}}return null}
 async function calistir(){
  const el=document.getElementById("s");el.innerHTML='<div class="kart">Bülten çekiliyor...</div>';duz="";
  try{
   const d=await (await fetch("bulten.json?v="+Date.now())).json();
-  const now=Date.now();const gun=new Date();gun.setHours(23,59,59,999);
-  let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>now&&e.ESD<=gun.getTime()).sort((a,b)=>a.ESD-b.ESD);
+  const bas=new Date();bas.setDate(bas.getDate()+gunFarki);bas.setHours(0,0,0,0);
+  const bit=new Date(bas);bit.setHours(23,59,59,999);
+  const alt=Math.max(Date.now(),bas.getTime());
+  let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>alt&&e.ESD<=bit.getTime()).sort((a,b)=>a.ESD-b.ESD);
   let picks=[];
   for(const e of ea){const o=kg(e);if(!o)continue;const p=(1/o[1])/((1/o[1])+(1/o[2]));if(o[1]>=1.30&&o[1]<=1.90)picks.push({e,odd:o[1],p})}
-  if(!picks.length){el.innerHTML='<div class="kart">Bugün KG maçı kalmadı.<br>Yarın sabah tekrar dene.</div>';return}
+  const gunAdi=gunFarki==0?"Bugün":"Yarın";
+  if(!picks.length){el.innerHTML='<div class="kart">'+gunAdi+' KG maçı yok.</div>';return}
   picks.sort((a,b)=>b.p-a.p);
   let sec=picks.slice(0,4),t=1,p=1;
-  let h=`<div class="kart"><div class="baslik">⚽ KG VAR KUPONU</div>`;
+  let h=`<div class="kart">${gunAdi} bültende <b>${ea.length} maç</b> var</div><div class="kart"><div class="baslik">⚽ KG VAR KUPONU</div>`;
   duz="KG VAR KUPONU\n";
   for(const x of sec){t*=x.odd;p*=x.p;
    h+=`<div class="mac">📅 ${x.e.D} ${x.e.T}<br><b>${x.e.HN} - ${x.e.AN}</b><br><span class="secim">➡ KG Var</span> <span class="oran">${x.odd.toFixed(2)}</span> (%${Math.round(x.p*100)})</div>`;
