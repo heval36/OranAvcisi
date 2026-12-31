@@ -1,17 +1,17 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mackolik Satır v4</title>
+<title>Mackolik Grup v5</title>
 <style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px;font-size:15px;line-height:1.6;word-break:break-all}
 button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;font-weight:bold}
 .kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0}</style></head>
 <body>
-<h2>🧪 Mackolik Satır v4</h2>
+<h2>🧪 Mackolik Grup v5</h2>
 <button onclick="test()">TEST ET</button>
 <div id="s"></div>
 <script>
-async function dene(tarih){
+async function dene(ad,url){
  try{
-  var veri=await (await fetch("https://vd.mackolik.com/livedata?group=0&date="+tarih)).json();
+  var veri=await (await fetch(url)).json();
   var bulunan=null;
   (function gez(x){
    if(bulunan)return;
@@ -20,17 +20,26 @@ async function dene(tarih){
     x.forEach(gez);
    }else if(x&&typeof x=="object"){Object.keys(x).forEach(function(k){gez(x[k])})}
   })(veri);
-  if(!bulunan)return "❌ "+tarih+" Tivoli yok";
-  return "✅ "+tarih+"<br>"+JSON.stringify(bulunan).replace(/</g,"&lt;");
- }catch(e){return "❌ "+tarih+" Hata: "+e.message}
+  if(!bulunan)return "❌ <b>"+ad+"</b> Tivoli yok";
+  return "✅ <b>"+ad+"</b> dakika:"+bulunan[6]+" skor:'"+bulunan[7]+"' detay:"+JSON.stringify(bulunan[16]);
+ }catch(e){return "❌ <b>"+ad+"</b> Hata: "+e.message}
 }
 async function test(){
  var el=document.getElementById("s");
  el.innerHTML='<div class="kart">Deneniyor...</div>';
- var h='<div class="kart">'+await dene("31/12/2026")+'</div>';
- el.innerHTML=h;
- h+='<div class="kart">'+await dene("01/01/2027")+'</div>';
- el.innerHTML=h;
+ var adresler=[
+  ["group=0","https://vd.mackolik.com/livedata?group=0&date=31/12/2026"],
+  ["group=1","https://vd.mackolik.com/livedata?group=1&date=31/12/2026"],
+  ["group=2","https://vd.mackolik.com/livedata?group=2&date=31/12/2026"],
+  ["group=3","https://vd.mackolik.com/livedata?group=3&date=31/12/2026"],
+  ["groupsuz","https://vd.mackolik.com/livedata?date=31/12/2026"],
+  ["bugün group=0","https://vd.mackolik.com/livedata?group=0"]
+ ];
+ var h="";
+ for(var i=0;i<adresler.length;i++){
+  h+='<div class="kart">'+await dene(adresler[i][0],adresler[i][1])+'</div>';
+  el.innerHTML=h;
+ }
 }
 test();
 </script></body></html>
