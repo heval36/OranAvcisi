@@ -1,37 +1,34 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>【entity-Mackolik¦canonical_name=Mackolik】 Tekrar v7</title>
-<style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px;font-size:16px;line-height:1.6;word-break:break-all}
+<title>Detay Test v8</title>
+<style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px;font-size:15px;line-height:1.6;word-break:break-all}
 button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;font-weight:bold}
 .kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0}</style></head>
 <body>
-<h2>🧪 【entity-Mackolik¦canonical_name=Mackolik】 Tekrar v7</h2>
+<h2>🧪 Detay Test v8</h2>
 <button onclick="test()">TEST ET</button>
 <div id="s"></div>
 <script>
 async function dene(ad,url){
  try{
-  var veri=await (await fetch(url)).json();
-  var bulunan=null;
-  (function gez(x){
-   if(bulunan)return;
-   if(Array.isArray(x)){
-    if(typeof x[2]=="string"&&x[2].toLowerCase().indexOf("tivoli")>=0){bulunan=x;return}
-    x.forEach(gez);
-   }else if(x&&typeof x=="object"){Object.keys(x).forEach(function(k){gez(x[k])})}
-  })(veri);
-  if(!bulunan)return "❌ <b>"+ad+"</b> Tivoli yok";
-  return "✅ <b>"+ad+"</b><br>dakika: "+bulunan[6]+"<br>skor: '"+bulunan[7]+"'<br>detay: "+JSON.stringify(bulunan[16]);
+  var c=await fetch(url);
+  var t=await c.text();
+  var i=t.indexOf("1 - 1");
+  if(i<0)i=t.indexOf("1-1");
+  return "✅ <b>"+ad+"</b> durum:"+c.status+" uzunluk:"+t.length+" skor:"+i+"<br>"+
+   (i>=0?t.slice(Math.max(0,i-200),i+300).replace(/</g,"&lt;"):t.slice(0,250).replace(/</g,"&lt;"));
  }catch(e){return "❌ <b>"+ad+"</b> Hata: "+e.message}
 }
 async function test(){
  var el=document.getElementById("s");
  el.innerHTML='<div class="kart">Deneniyor...</div>';
- var t=Date.now();
+ var id="4588241";
  var adresler=[
-  ["31/12 group=0","https://vd.mackolik.com/livedata?group=0&date=31/12/2026&v="+t],
-  ["01/01 group=0","https://vd.mackolik.com/livedata?group=0&date=01/01/2027&v="+t],
-  ["bugün group=0","https://vd.mackolik.com/livedata?group=0&v="+t]
+  ["vd match","https://vd.mackolik.com/livedata?match="+id],
+  ["vd id","https://vd.mackolik.com/livedata?id="+id],
+  ["vd matchdata","https://vd.mackolik.com/matchdata?id="+id],
+  ["site mac","https://www.mackolik.com/mac/tivoli-gardens-vs-tru-juice/"+id],
+  ["site id","https://www.mackolik.com/mac/"+id]
  ];
  var h="";
  for(var i=0;i<adresler.length;i++){
@@ -40,5 +37,4 @@ async function test(){
  }
 }
 test();
-setInterval(test,60000);
 </script></body></html>
