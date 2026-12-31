@@ -25,9 +25,17 @@ h1{text-align:center}
 <script>
 function eskiEkle(){
  let liste=JSON.parse(localStorage.getItem("kuponlar")||"[]");
- if(liste.some(k=>k.metin.includes("31.12 Güvenli"))){alert("Zaten ekli ✅");return}
- liste.push({tarih:"31.12.2026",metin:"31.12 Güvenli Kupon 2.23\nAl Ittihad - Al Taawoun -> MS 1\nSonuç: 2-2",durum:"tutmadi"});
- liste.push({tarih:"31.12.2026",metin:"31.12 5 Oran Kuponu 4.61\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst",durum:"bekliyor"});
+ let eklendi=false;
+ if(!liste.some(k=>k.metin.includes("31.12 Güvenli"))){
+  liste.push({tarih:"31.12.2026",metin:"31.12 Güvenli Kupon 2.23\nAl Ittihad - Al Taawoun -> MS 1\nSonuç: 2-2 (90+7 gol iptal)",durum:"tutmadi"});
+  liste.push({tarih:"31.12.2026",metin:"31.12 5 Oran Kuponu 4.61\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst",durum:"bekliyor"});
+  eklendi=true;
+ }
+ if(!liste.some(k=>k.metin.includes("31.12 KG Var"))){
+  liste.push({tarih:"31.12.2026",metin:"31.12 KG Var Kuponu 4.39\nAL Ettifaq - AL Fayha 2-1 -> KG Var ✅\nAmmanford - Trefelin 1-3 -> KG Var ✅\nAL Khlood - AL Hazem 1-3 -> KG Var ✅\nAL Ittihad - AL Taawoun 2-2 -> KG Var ✅",durum:"tuttu"});
+  eklendi=true;
+ }
+ if(!eklendi){alert("Zaten ekli ✅");return}
  localStorage.setItem("kuponlar",JSON.stringify(liste));
  goster();
 }
