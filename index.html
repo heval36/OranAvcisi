@@ -10,7 +10,7 @@ let cache=null;
 async function getData(){
  if(cache) return cache;
  const target='https://cdnbulten.nesine.com/api/bulten/getprebultenfull';
- const urls=['https://api.allorigins.win/raw?url='+encodeURIComponent(target),'https://corsproxy.io/?url='+encodeURIComponent(target),'https://api.codetabs.com/v1/proxy?quest='+target,target];
+ const urls=['bulten.json?t='+Date.now(),'https://api.allorigins.win/raw?url='+encodeURIComponent(target),'https://corsproxy.io/?url='+encodeURIComponent(target),'https://api.codetabs.com/v1/proxy?quest='+target,target];
  for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();if(j&&j.sg&&j.sg.EA){cache=j;return j}}catch(e){}}
  throw new Error('bulten yok');
 }
