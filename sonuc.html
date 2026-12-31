@@ -8,6 +8,8 @@ h1{text-align:center}
 .kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #facc15;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .kart.tuttu{border-top-color:#16a34a;background:#123524}
 .kart.tutmadi{border-top-color:#dc2626;background:#3b1212}
+.istatistik{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #3b82f6;text-align:center;line-height:1.7}
+.buyuk{font-size:34px;font-weight:bold;color:#facc15}
 .tarih{font-size:19px;font-weight:bold}
 .durum{font-weight:bold;font-size:18px}
 .butonlar{display:flex;gap:8px;margin-top:10px}
@@ -16,11 +18,18 @@ h1{text-align:center}
 <body>
 <div class="menu"><a href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a class="aktif" href="sonuc.html">📋 Sonuçlar</a></div>
 <h1>📋 Sonuçlar</h1>
+<div id="ist"></div>
 <div id="s"></div>
 <script>
 function goster(){
  let liste=JSON.parse(localStorage.getItem("kuponlar")||"[]");
- const el=document.getElementById("s");
+ const el=document.getElementById("s"),ist=document.getElementById("ist");
+ let tuttu=liste.filter(k=>k.durum=="tuttu").length;
+ let tutmadi=liste.filter(k=>k.durum=="tutmadi").length;
+ let bekliyor=liste.filter(k=>k.durum=="bekliyor").length;
+ let biten=tuttu+tutmadi;
+ let yuzde=biten?Math.round(tuttu/biten*100):0;
+ ist.innerHTML=`<div class="istatistik">📊 <b>BAŞARI</b><br><span class="buyuk">%${yuzde}</span><br>✅ ${tuttu} tuttu &nbsp; ❌ ${tutmadi} tutmadı &nbsp; ⏳ ${bekliyor} bekliyor<br>Toplam ${liste.length} kupon</div>`;
  if(!liste.length){el.innerHTML='<div class="kart">Henüz kayıt yok.<br>Ana sayfada kuponu çalıştırıp 💾 SONUÇLARA KAYDET\'e bas.</div>';return}
  el.innerHTML=liste.map((k,i)=>{
   const yazi=k.durum=="tuttu"?"✅ TUTTU":k.durum=="tutmadi"?"❌ TUTMADI":"⏳ BEKLİYOR";
