@@ -1,4 +1,3 @@
-
 <!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f172a">
@@ -11,19 +10,20 @@ h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#1
 #kopya{background:#2563eb}#kaydet{background:#9333ea}#whatsapp{background:#128c7e}
 #tema{background:#334155;padding:12px;font-size:17px}
 #soz{text-align:center;font-style:italic;color:#facc15;margin:10px 0;font-size:17px;line-height:1.5}
-.gunler{display:flex;gap:8px;margin-top:8px}
-.gunler button{flex:1;background:#334155;margin-top:0}
+.gunler,.oranlar,.sayilar{display:flex;gap:8px;margin-top:8px}
+.gunler button,.oranlar button,.sayilar button{flex:1;background:#334155;margin-top:0;padding:14px;font-size:16px}
 .gunler button.aktif{background:#f97316}
-.oranlar{display:flex;gap:8px;margin-top:8px}
-.oranlar button{flex:1;background:#334155;margin-top:0;padding:14px;font-size:16px}
 .oranlar button.aktif{background:#eab308;color:#000}
-.sayilar{display:flex;gap:8px;margin-top:8px}
-.sayilar button{flex:1;background:#334155;margin-top:0;padding:14px;font-size:16px}
 .sayilar button.aktif{background:#06b6d4;color:#000}
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
 .menu a.aktif{background:#16a34a}
 .kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #16a34a;line-height:1.6}
 .kart.turuncu{border-top-color:#f97316}.kart.mavi{border-top-color:#3b82f6}
+.kart.banko{background:#3a2f05;border:3px solid #facc15;text-align:center}
+.banko .baslik{font-size:26px;color:#facc15}
+.banko .takimlar{font-size:22px;font-weight:bold;margin:8px 0}
+.banko .secim{font-size:26px}
+.banko .oran{font-size:30px}
 .baslik{font-size:21px;font-weight:bold;margin-bottom:8px}
 .mac{border-bottom:1px solid #334155;padding:8px 0}
 .kod{background:#facc15;color:#000;font-weight:bold;padding:2px 8px;border-radius:6px}
@@ -32,12 +32,11 @@ h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#1
 .toplam{font-size:19px;font-weight:bold;margin-top:10px}
 body.acik{background:#f1f5f9;color:#0f172a}
 body.acik .kart{background:#ffffff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+body.acik .kart.banko{background:#fef9c3}
+body.acik .banko .baslik{color:#a16207}
 body.acik .mac{border-bottom:1px solid #e2e8f0}
-body.acik .secim{color:#15803d}
-body.acik .oran{color:#ca8a04}
-body.acik #soz{color:#b45309}
-body.acik .menu a{background:#e2e8f0;color:#0f172a}
-body.acik .menu a.aktif{background:#16a34a;color:#fff}
+body.acik .secim{color:#15803d}body.acik .oran{color:#ca8a04}body.acik #soz{color:#b45309}
+body.acik .menu a{background:#e2e8f0;color:#0f172a}body.acik .menu a.aktif{background:#16a34a;color:#fff}
 body.acik .gunler button,body.acik .oranlar button,body.acik .sayilar button,body.acik #tema{background:#e2e8f0;color:#0f172a}
 body.acik .gunler button.aktif{background:#f97316;color:#fff}
 body.acik .oranlar button.aktif{background:#eab308;color:#000}
@@ -89,37 +88,4 @@ function kupon(b,renk,sec){
   duz+=satir;metin+=satir;}
  h+=`<div class="toplam">Toplam Oran: <span class="oran">${t.toFixed(2)}</span><br>Tutma: %${(p*100).toFixed(1)}</div></div>`;
  duz+="Toplam Oran: "+t.toFixed(2)+" Tutma: %"+(p*100).toFixed(1)+"\n";
- metin+="Toplam Oran: "+t.toFixed(2)+" Tutma: %"+(p*100).toFixed(1);
- kayitlar.push({metin,maclar});
- return h;
-}
-async function calistir(){
- const el=document.getElementById("s");el.innerHTML='<div class="kart">Bülten çekiliyor...</div>';duz="";kayitlar=[];
- try{
-  const d=await (await fetch("bulten.json?v="+Date.now())).json();
-  const bas=new Date();bas.setDate(bas.getDate()+gunFarki);bas.setHours(0,0,0,0);
-  const bit=new Date(bas);bit.setHours(23,59,59,999);
-  const alt=Math.max(Date.now(),bas.getTime());
-  let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>alt&&e.ESD<=bit.getTime()).sort((a,b)=>a.ESD-b.ESD);
-  let hepsi=[],ust=[];
-  for(const e of ea){
-   let ms=market(e,1),ou=market(e,12,2.5),ou15=market(e,20,1.5);
-   if(Object.keys(ms).length<3)continue;
-   let pms=probs(ms),opts=[["MS 1",ms[1],pms[1]],["MS 2",ms[3],pms[3]]];
-   if(Object.keys(ou).length==2){let p=probs(ou);opts.push(["2.5 Alt",ou[1],p[1]],["2.5 Üst",ou[2],p[2]]);if(ou[2]>=Math.max(1.30,minOran)&&ou[2]<=1.90)ust.push({prob:p[2],odd:ou[2],e,name:"2.5 Üst"})}
-   if(Object.keys(ou15).length==2){let p=probs(ou15);opts.push(["1.5 Üst",ou15[2],p[2]])}
-   for(const [name,odd,prob] of opts)if(odd>=minOran&&odd<=2.10)hepsi.push({prob,odd,e,name});
-  }
-  hepsi.sort((a,b)=>b.prob-a.prob);ust.sort((a,b)=>b.prob-a.prob);
-  let best={},picks=[];for(const x of hepsi)if(!best[x.e.C]){best[x.e.C]=1;picks.push(x)}
-  const gunAdi=gunFarki==0?"Bugün":"Yarın";
-  duz=gunAdi+" bültende "+ea.length+" maç var (Oran "+minOran.toFixed(2)+"+, "+macSayisi+" maç)\n";
-  let h=`<div class="kart">${gunAdi} bültende <b>${ea.length} maç</b> var</div>`;
-  h+=kupon("✅ GÜVENLİ KUPON","",picks.slice(0,macSayisi));
-  h+=kupon("🔥 5 ORAN KUPONU","turuncu",picks.filter(x=>x.odd>=1.45).slice(0,macSayisi));
-  h+=kupon("⚽ 2.5 ÜST KUPONU","mavi",ust.slice(0,macSayisi));
-  h+='<div class="kart">Garanti değildir. +18</div>';duz+="\nGaranti değildir. +18";
-  el.innerHTML=h;
- }catch(err){el.innerHTML='<div class="kart">Bültene ulaşılamadı: '+err.message+'</div>'}
-}
-</script></body></html>
+ metin+="Toplam Or
