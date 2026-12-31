@@ -25,8 +25,9 @@ body.acik .menu a{background:#e2e8f0;color:#0f172a}body.acik .menu a.aktif{backg
 <button id="eski" onclick="eskiEkle()">➕ 31.12 KUPONLARINI EKLE</button>
 <div id="ist"></div><div id="s"></div>
 <script>
-function temaUygula(){var a=localStorage.getItem("tema")=="acik";document.body.className=a?"acik":"";document.getElementById("tema").textContent=a?"🌙 KOYU TEMA":"☀️ AÇIK TEMA"}
-function temaDegistir(){localStorage.setItem("tema",localStorage.getItem("tema")=="acik"?"koyu":"acik");temaUygula()}
+function temaAcikMi(){var t=localStorage.getItem("tema");if(t)return t=="acik";var s=new Date().getHours();return s>=7&&s<19}
+function temaUygula(){var a=temaAcikMi();document.body.className=a?"acik":"";document.getElementById("tema").textContent=a?"🌙 KOYU TEMA":"☀️ AÇIK TEMA"}
+function temaDegistir(){localStorage.setItem("tema",temaAcikMi()?"koyu":"acik");temaUygula()}
 temaUygula();
 function listeAl(){try{return JSON.parse(localStorage.getItem("kuponlar")||"[]")}catch(e){return[]}}
 function listeYaz(l){localStorage.setItem("kuponlar",JSON.stringify(l))}
