@@ -25,7 +25,6 @@ body.acik .menu a{background:#e2e8f0;color:#0f172a}body.acik .menu a.aktif{backg
 <button id="eski" onclick="eskiEkle()">➕ 31.12 KUPONLARINI EKLE</button>
 <div id="ist"></div><div id="s"></div>
 <script>
-localStorage.removeItem("siteRenk");
 function temaAcikMi(){var t=localStorage.getItem("tema");if(t)return t=="acik";var s=new Date().getHours();return s>=7&&s<19}
 function temaUygula(){var a=temaAcikMi();document.body.className=a?"acik":"";document.getElementById("tema").textContent=a?"🌙 KOYU TEMA":"☀️ AÇIK TEMA"}
 function temaDegistir(){localStorage.setItem("tema",temaAcikMi()?"koyu":"acik");temaUygula()}
@@ -89,9 +88,7 @@ async function espnSkor(m){
   return null;
  }catch(err){return null}
 }
-async function skorBul(m){
- var mk=await mackolikSkor(m);
- if(mk)return mk;
+async function sportsdbSkor(m){
  var url="https://www.thesportsdb.com/api/v1/json/3/searchevents.php?e="+encodeURIComponent(temizle(m.ev)+"_vs_"+temizle(m.deplasman));
  try{var d=await (await fetch(url)).json();
   var aday=(d.event||[]).filter(function(e){return e.intHomeScore!==null&&e.intAwayScore!==null});
@@ -103,7 +100,18 @@ async function skorBul(m){
    if(bitmis||canli)return {ev:+e.intHomeScore,dep:+e.intAwayScore,canli:canli,dakika:e.strProgress||""};
   }
  }catch(err){}
- return await espnSkor(m);
+ return null;
+}
+async function skorBul(m){
+ var sonuclar=await Promise.all([mackolikSkor(m),espnSkor(m),sportsdbSkor(m)]);
+ var adaylar=sonuclar.filter(function(s){return s});
+ if(!adaylar.length)return null;
+ adaylar.sort(function(a,b){
+  var fark=(b.ev+b.dep)-(a.ev+a.dep);
+  if(fark)return fark;
+  return (a.canli?1:0)-(b.canli?1:0);
+ });
+ return adaylar[0];
 }
 function tuttuMu(secim,s){var t=s.ev+s.dep;
  if(secim=="MS 1")return s.ev>s.dep;if(secim=="MS 2")return s.dep>s.ev;
@@ -133,10 +141,10 @@ async function otoKontrol(bilgi){
 function eskiEkle(){
  var liste=listeAl(),eklendi=false;
  function varMi(y){return liste.some(function(k){return (k.metin||"").indexOf(y)>=0})}
- if(!varMi("31.12 Güvenli")){liste.push({tarih:"31.12.2026",metin:"31.12 Güvenli Kupon 2.23\nAl Ittihad - 【entity-Al Taawoun¦canonical_name=Al Taawoun】 -> MS 1\nSonuç: 2-2 (90+7 gol iptal)",durum:"tutmadi"});eklendi=true}
+ if(!varMi("31.12 Güvenli")){liste.push({tarih:"31.12.2026",metin:"31.12 Güvenli Kupon 2.23\nAl Ittihad - Al Taawoun -> MS 1\nSonuç: 2-2 (90+7 gol iptal)",durum:"tutmadi"});eklendi=true}
  if(!varMi("31.12 5 Oran")){liste.push({tarih:"31.12.2026",metin:"31.12 5 Oran Kuponu 4.61\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst",durum:"bekliyor",maclar:[{ev:"Tivoli Gardens",deplasman:"Tru Juice",secim:"2.5 Üst",tarih:"31.12.2026"}]});eklendi=true}
- if(!varMi("31.12 KG Var")){liste.push({tarih:"31.12.2026",metin:"31.12 KG Var Kuponu 4.39\nAL Ettifaq - AL Fayha 2-1 -> KG Var ✅\nAmmanford - Trefelin 1-3 -> KG Var ✅\nAL Khlood - AL Hazem 1-3 -> KG Var ✅\nAL Ittihad - 【entity-AL Taawoun¦canonical_name=Al Taawoun】 2-2 -> KG Var ✅",durum:"tuttu"});eklendi=true}
- if(!varMi("31.12 Üst Kuponu")){liste.unshift({tarih:"31.12.2026",metin:"31.12 Üst Kuponu 5.37 - TEK MAÇA KALDI ⏳\nAL Ettifaq - AL Fayha 2-1 -> 2.5 Üst ✅\nAmmanford - Trefelin 1-3 -> 2.5 Üst ✅\nAL Khlood - AL Hazem 1-3 -> 2.5 Üst ✅\nAL Ittihad - 【entity-AL Taawoun¦canonical_name=Al Taawoun】 2-2 -> 2.5 Üst ✅\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst ⏳",durum:"bekliyor",maclar:[{ev:"Tivoli Gardens",deplasman:"Tru Juice",secim:"2.5 Üst",tarih:"31.12.2026"}]});eklendi=true}
+ if(!varMi("31.12 KG Var")){liste.push({tarih:"31.12.2026",metin:"31.12 KG Var Kuponu 4.39\nAL Ettifaq - AL Fayha 2-1 -> KG Var ✅\nAmmanford - Trefelin 1-3 -> KG Var ✅\nAL Khlood - AL Hazem 1-3 -> KG Var ✅\nAL Ittihad - AL Taawoun 2-2 -> KG Var ✅",durum:"tuttu"});eklendi=true}
+ if(!varMi("31.12 Üst Kuponu")){liste.unshift({tarih:"31.12.2026",metin:"31.12 Üst Kuponu 5.37 - TEK MAÇA KALDI ⏳\nAL Ettifaq - AL Fayha 2-1 -> 2.5 Üst ✅\nAmmanford - Trefelin 1-3 -> 2.5 Üst ✅\nAL Khlood - AL Hazem 1-3 -> 2.5 Üst ✅\nAL Ittihad - AL Taawoun 2-2 -> 2.5 Üst ✅\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst ⏳",durum:"bekliyor",maclar:[{ev:"Tivoli Gardens",deplasman:"Tru Juice",secim:"2.5 Üst",tarih:"31.12.2026"}]});eklendi=true}
  if(!eklendi){alert("Zaten ekli ✅");return}
  listeYaz(liste);goster();
 }
