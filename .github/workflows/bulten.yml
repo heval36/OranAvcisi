@@ -14,14 +14,13 @@ jobs:
         run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
           curl -s --compressed -A "$UA" -H "Referer: https://www.nesine.com/" "https://bulten.nesine.com/api/bulten/getprebultenfull" -o bulten.json
-          curl -s --compressed -A "$UA" -H "Referer: https://www.nesine.com/" "https://bulten.【entity-nesine¦canonical_name=Nesine】.com/api/bulten/getlivebultenfull" -o canli.json
-          curl -s "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard" -o 【entity-espn¦canonical_name=ESPN】.json
-          ls -lh bulten.json canli.json 【entity-espn¦canonical_name=ESPN】.json
-          echo "CANLI BASI:"; head -c 500 canli.json; echo
+          curl -s --compressed -A "$UA" -H "Referer: https://www.nesine.com/" "https://bulten.nesine.com/api/bulten/getlivebultenfull" -o canli.json
+          curl -s "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard" -o espn.json
+          ls -lh bulten.json canli.json espn.json
       - name: Kaydet
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add bulten.json canli.json 【entity-espn¦canonical_name=ESPN】.json
-          git diff --cached --quiet || git commit -m "bulten canli 【entity-espn¦canonical_name=ESPN】 guncelle"
+          git add bulten.json canli.json espn.json
+          git diff --cached --quiet || git commit -m "bulten canli espn guncelle"
           git push
