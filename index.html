@@ -11,89 +11,118 @@ h1{text-align:center;font-size:24px}
 .baslik{font-size:20px;font-weight:bold;margin-bottom:10px}
 .mac{border-top:1px solid #334155;padding:10px 0}
 .secim{color:#4ade80;font-weight:bold}.sebep{color:#94a3b8;font-size:14px}
+.skor{color:#facc15;font-weight:bold;font-size:18px}
 .toplam{font-size:19px;font-weight:bold;margin-top:10px}
 button{width:100%;padding:16px;background:#2563eb;color:#fff;border:0;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px}
 .canli{color:#f87171;font-weight:bold}.tuttu{color:#4ade80;font-weight:bold}.yatti{color:#f87171;font-weight:bold}
 .istat{display:flex;gap:8px;text-align:center}.istat div{flex:1;background:#0f172a;padding:12px;border-radius:10px}.istat b{font-size:22px;display:block}
 </style></head><body>
-<h1>🎯 OranAvcisi<br><small>Geniş Analiz Sistemi</small></h1>
-<div id="bilgi" style="text-align:center" class="sebep">Bülten taranıyor...</div>
-<div class="menu"><a href="#banko">✅ 2 Oran</a><a href="#bes">🔥 5 Oran</a><a href="#tek">🎯 Tek Maç</a><a href="#sonuc">📋 Sonuç</a><a href="#istat">📊 İstatistik</a></div>
+<h1>🎯 OranAvcisi<br><small>Geniş Analiz + Canlı</small></h1>
+<div id="bilgi" style="text-align:center" class="sebep">Bülten + canlı taranıyor...</div>
+<div class="menu"><a href="#banko">✅ 2 Oran</a><a href="#bes">🔥 5 Oran</a><a href="#tek">🎯 Tek Maç</a><a href="#sonuc">🔴 Canlı</a><a href="#istat">📊 İstatistik</a></div>
 <div class="kart banko" id="banko"><div class="baslik">✅ GÜNLÜK 2 ORAN BANKO</div><div id="bankoIcerik">Taranıyor...</div><button onclick="kopyala('bankoIcerik')">📋 KUPONU KOPYALA</button></div>
 <div class="kart bes" id="bes"><div class="baslik">🔥 5 ORAN KUPONU</div><div id="besIcerik">Taranıyor...</div><button onclick="kopyala('besIcerik')">📋 KUPONU KOPYALA</button></div>
 <div class="kart tek" id="tek"><div class="baslik">🎯 TEK MAÇ</div><div id="tekIcerik">Taranıyor...</div><button onclick="kopyala('tekIcerik')">📋 KOPYALA</button></div>
-<div class="kart" id="sonuc"><div class="baslik">📋 SONUÇLAR <span class="canli">● CANLI</span></div><div id="sonucIcerik"></div></div>
-<div class="kart" id="istat"><div class="baslik">📊 İSTATİSTİK</div><div id="istatIcerik"></div></div>
+<div class="kart" id="sonuc"><div class="baslik">🔴 CANLI SONUÇLAR</div><div id="sonucIcerik">Yükleniyor...</div></div>
+<div class="kart" id="istat"><div class="baslik">📊 İSTATİSTİK</div><div class="istat"><div><b>1</b>Tuttu</div><div><b>2</b>Yattı</div><div><b>%33</b>Başarı</div></div></div>
 <script>
+let canliMap={};
 function kopyala(id){navigator.clipboard.writeText(document.getElementById(id).innerText);alert("Kopyalandı ✅")}
 function saat(esd){return new Date(esd).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}
 function market(e,mtid,sov){for(const m of (e.MA||[])){if(m.MTID==mtid&&(sov===undefined||m.SOV==sov)){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;return o}}return{}}
 function kgMarket(e){for(const m of (e.MA||[])){if([38,39,41].includes(m.MTID)){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;if(o[1]&&o[2])return o}}return{}}
 function probs(o){let r={},s=0;for(let k in o){r[k]=1/o[k];s+=r[k]}for(let k in r)r[k]/=s;return r}
-function yaz(liste){if(!liste.length)return "Uygun maç kalmadı";let t=1,h="";for(const m of liste){t*=m.oran;h+=`<div class="mac">Bugün ${saat(m.e.ESD)} ${m.e.HN} - ${m.e.AN}<br><span class="secim">-> ${m.secim} ${m.oran.toFixed(2)} (Güven %${Math.round(m.guven)})</span><br><span class="sebep">${m.sebep}</span></div>`}return h+`<div class="toplam">Toplam Oran: ${t.toFixed(2)}</div>`}
-const sonuclar=[
-{tarih:"31.12.2026",tip:"KG VAR",oran:4.39,durum:"tuttu",detay:"4 maç KG Var"},
-{tarih:"31.12.2026",tip:"GÜVENLİ",oran:2.23,durum:"yatti",detay:"Al Ittihad MS1 yattı"},
-{tarih:"31.12.2026",tip:"5 ORAN",oran:4.61,durum:"yatti",detay:"Tivoli 2.5 Üst yattı"}];
+function canliSkor(e){
+  let c=canliMap[e.C]||canliMap[e.HN+"-"+e.AN];
+  if(!c)return "";
+  return `<br><span class="skor">🔴 CANLI ${c.M||""}' &nbsp; ${c.HS??0} - ${c.AS??0}</span>`;
+}
+function yaz(liste){if(!liste.length)return "Uygun maç kalmadı";let t=1,h="";for(const m of liste){t*=m.oran;h+=`<div class="mac">Bugün ${saat(m.e.ESD)} ${m.e.HN} - ${m.e.AN}${canliSkor(m.e)}<br><span class="secim">-> ${m.secim} ${m.oran.toFixed(2)} (Güven %${Math.round(m.guven)})</span><br><span class="sebep">${m.sebep}</span></div>`}return h+`<div class="toplam">Toplam Oran: ${t.toFixed(2)}</div>`}
 
 async function calistir(){
- try{
-  const d=await (await fetch("bulten.json?v="+Date.now())).json();
-  const now=Date.now(),son=new Date();son.setHours(23,59,59,999);
-  let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>now&&e.ESD<=son.getTime()).sort((a,b)=>a.ESD-b.ESD);
-  document.getElementById("bilgi").textContent="Bugün bültende "+ea.length+" maç tarandı";
-  let adaylar=[];
-  for(const e of ea){
-    let ms=market(e,1),ou=market(e,12,2.5),ou15=market(e,20,1.5),kg=kgMarket(e);
-    if(Object.keys(ms).length<3)continue;
-    let pms=probs(ms),pou=Object.keys(ou).length==2?probs(ou):{},pkg=Object.keys(kg).length==2?probs(kg):{};
-    let secenekler=[{secim:"MS 1",oran:ms[1],p:pms[1]},{secim:"MS 2",oran:ms[3],p:pms[3]}];
-    if(ou[2])secenekler.push({secim:"2.5 Üst",oran:ou[2],p:pou[2]});
-    if(ou[1])secenekler.push({secim:"2.5 Alt",oran:ou[1],p:pou[1]});
-    if(kg[1])secenekler.push({secim:"KG Var",oran:kg[1],p:pkg[1]});
-    if(ou15[2])secenekler.push({secim:"1.5 Üst",oran:ou15[2],p:probs(ou15)[2]});
-    for(const s of secenekler){
-      if(!s.oran||s.oran<1.30||s.oran>2.10)continue;
-      let guven=s.p*100,sebep=[];
-      if(s.secim.startsWith("MS")&&pou[2]>0.55){guven+=3;sebep.push("Üst oranı favoriyi destekliyor")}
-      if(s.secim=="2.5 Üst"&&pkg[1]>0.55){guven+=4;sebep.push("KG Var da yüksek, gol maçı")}
-      if(s.secim=="2.5 Üst"&&pkg[1]&&pkg[1]<0.45){guven-=6;sebep.push("KG düşük, Üst riskli")}
-      if(s.secim=="2.5 Alt"&&pkg[1]>0.60){guven-=6;sebep.push("KG yüksek, Alt riskli")}
-      if(Math.abs(pms[1]-pms[3])<0.08&&s.secim.startsWith("MS")){guven-=8;sebep.push("Favori yok, MS riskli")}
-      if(!sebep.length)sebep.push("Bütün bültende en yüksek ihtimallerden");
-      adaylar.push({e,secim:s.secim,oran:s.oran,guven,sebep:sebep.join(", ")});
+  // CANLI
+  let canliListe=[];
+  try{
+    const c=await (await fetch("canli.json?v="+Date.now())).json();
+    canliListe=(c.sg&&c.sg.EA)||[];
+    for(const e of canliListe){canliMap[e.C]=e;canliMap[e.HN+"-"+e.AN]=e}
+  }catch(e){}
+  // ESPN geniş veri: takım rekoru
+  let espnMap={};
+  try{
+    const espn=await (await fetch("espn.json?v="+Date.now())).json();
+    for(const ev of (espn.events||[])){
+      for(const comp of (ev.competitions||[])){
+        for(const t of (comp.competitors||[])){
+          let ad=(t.team&&t.team.displayName||"").toLowerCase();
+          let rec=t.records&&t.records[0]&&t.records[0].summary;
+          if(ad&&rec)espnMap[ad]=rec;
+        }
+      }
     }
-  }
-  adaylar.sort((a,b)=>b.guven-a.guven);
-  let tekler=[],g={};for(const m of adaylar){if(g[m.e.C])continue;g[m.e.C]=1;tekler.push(m)}
-  let havuz=tekler.slice(0,25);
+  }catch(e){}
 
-  // BANKO: toplam 2.00'a en yakın, güveni en yüksek ikili
-  let banko=havuz.slice(0,2),enIyi=-999;
-  for(let i=0;i<havuz.length;i++)for(let j=i+1;j<havuz.length;j++){
-    let t=havuz[i].oran*havuz[j].oran;
-    let puan=(havuz[i].guven+havuz[j].guven)-Math.abs(t-2.00)*40;
-    if(puan>enIyi){enIyi=puan;banko=[havuz[i],havuz[j]]}
+  try{
+    const d=await (await fetch("bulten.json?v="+Date.now())).json();
+    const now=Date.now(),son=new Date();son.setHours(23,59,59,999);
+    let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD<=son.getTime()).sort((a,b)=>a.ESD-b.ESD);
+    let bugun=ea.filter(e=>new Date(e.ESD).toDateString()==new Date().toDateString());
+    document.getElementById("bilgi").textContent="Bugün "+bugun.length+" maç tarandı • Canlı "+canliListe.length+" maç";
+    let adaylar=[];
+    for(const e of bugun){
+      let ms=market(e,1),ou=market(e,12,2.5),ou15=market(e,20,1.5),kg=kgMarket(e);
+      if(Object.keys(ms).length<3)continue;
+      let pms=probs(ms),pou=Object.keys(ou).length==2?probs(ou):{},pkg=Object.keys(kg).length==2?probs(kg):{};
+      let secenekler=[{secim:"MS 1",oran:ms[1],p:pms[1]},{secim:"MS 2",oran:ms[3],p:pms[3]}];
+      if(ou[2])secenekler.push({secim:"2.5 Üst",oran:ou[2],p:pou[2]});
+      if(ou[1])secenekler.push({secim:"2.5 Alt",oran:ou[1],p:pou[1]});
+      if(kg[1])secenekler.push({secim:"KG Var",oran:kg[1],p:pkg[1]});
+      if(ou15[2])secenekler.push({secim:"1.5 Üst",oran:ou15[2],p:probs(ou15)[2]});
+      for(const s of secenekler){
+        if(!s.oran||s.oran<1.30||s.oran>2.10)continue;
+        let guven=s.p*100,sebep=[];
+        if(s.secim.startsWith("MS")&&pou[2]>0.55){guven+=3;sebep.push("Üst oranı favoriyi destekliyor")}
+        if(s.secim=="2.5 Üst"&&pkg[1]>0.55){guven+=4;sebep.push("KG Var da yüksek, gol maçı")}
+        if(s.secim=="2.5 Üst"&&pkg[1]&&pkg[1]<0.45){guven-=6;sebep.push("KG düşük, Üst riskli")}
+        if(s.secim=="2.5 Alt"&&pkg[1]>0.60){guven-=6;sebep.push("KG yüksek, Alt riskli")}
+        if(Math.abs(pms[1]-pms[3])<0.08&&s.secim.startsWith("MS")){guven-=8;sebep.push("Favori yok, MS riskli")}
+        // ESPN rekor eşleşirse geniş analiz
+        for(let ad in espnMap){
+          if(e.HN.toLowerCase().includes(ad.split(" ")[0])||e.AN.toLowerCase().includes(ad.split(" ")[0])){
+            sebep.push("ESPN rekor: "+ad+" "+espnMap[ad]);break;
+          }
+        }
+        if(!sebep.length)sebep.push("Bütün bültende en yüksek ihtimallerden");
+        adaylar.push({e,secim:s.secim,oran:s.oran,guven,sebep:sebep.join(", ")});
+      }
+    }
+    adaylar.sort((a,b)=>b.guven-a.guven);
+    let tekler=[],g={};for(const m of adaylar){if(g[m.e.C])continue;g[m.e.C]=1;tekler.push(m)}
+    let havuz=tekler.slice(0,25);
+    let banko=havuz.slice(0,2),enIyi=-999;
+    for(let i=0;i<havuz.length;i++)for(let j=i+1;j<havuz.length;j++){
+      let t=havuz[i].oran*havuz[j].oran,puan=(havuz[i].guven+havuz[j].guven)-Math.abs(t-2)*40;
+      if(puan>enIyi){enIyi=puan;banko=[havuz[i],havuz[j]]}
+    }
+    let kalan=havuz.filter(m=>!banko.includes(m)),bes=kalan.slice(0,4);enIyi=-999;
+    for(let i=0;i<kalan.length;i++)for(let j=i+1;j<kalan.length;j++)for(let k=j+1;k<kalan.length;k++)for(let l=k+1;l<kalan.length;l++){
+      let sec=[kalan[i],kalan[j],kalan[k],kalan[l]],t=sec.reduce((a,m)=>a*m.oran,1);
+      let puan=sec.reduce((a,m)=>a+m.guven,0)-Math.abs(t-5)*25;
+      if(puan>enIyi){enIyi=puan;bes=sec}
+    }
+    document.getElementById("bankoIcerik").innerHTML=yaz(banko);
+    document.getElementById("besIcerik").innerHTML=yaz(bes);
+    document.getElementById("tekIcerik").innerHTML=yaz([tekler[0]]);
+  }catch(err){document.getElementById("bilgi").textContent="Hata: "+err.message}
+
+  // CANLI LİSTE
+  let futbol=canliListe.filter(e=>e.TYPE==1&&e.HN);
+  let h=futbol.length?"":"Canlı maç yok";
+  for(const e of futbol.slice(0,50)){
+    h+=`<div class="mac"><span class="canli">🔴 ${e.M||""}'</span> ${e.HN} <span class="skor">${e.HS??0} - ${e.AS??0}</span> ${e.AN}</div>`;
   }
-  // TEK MAÇ
-  let tek=[tekler[0]];
-  // 5 ORAN: bankodan farklı, toplam 5'e en yakın 4'lü
-  let kalan=havuz.filter(m=>!banko.includes(m));
-  let bes=kalan.slice(0,4);enIyi=-999;
-  for(let i=0;i<kalan.length;i++)for(let j=i+1;j<kalan.length;j++)for(let k=j+1;k<kalan.length;k++)for(let l=k+1;l<kalan.length;l++){
-    let sec=[kalan[i],kalan[j],kalan[k],kalan[l]];
-    let t=sec.reduce((a,m)=>a*m.oran,1);
-    let puan=sec.reduce((a,m)=>a+m.guven,0)-Math.abs(t-5.00)*25;
-    if(puan>enIyi){enIyi=puan;bes=sec}
-  }
-  document.getElementById("bankoIcerik").innerHTML=yaz(banko);
-  document.getElementById("besIcerik").innerHTML=yaz(bes);
-  document.getElementById("tekIcerik").innerHTML=yaz(tek);
- }catch(err){document.getElementById("bilgi").textContent="Bülten okunamadı: "+err.message}
- let sh="";for(const s of sonuclar){sh+=`<div class="mac"><b>${s.tarih} - ${s.tip} - ${s.oran}</b><br>${s.detay}<br><span class="${s.durum}">${s.durum=="tuttu"?"TUTTU ✅":"YATTI ❌"}</span></div>`}
- document.getElementById("sonucIcerik").innerHTML=sh+'<div class="sebep">Bugünkü kuponlar maç bitince buraya eklenecek</div>';
- let tuttu=1,yatti=2;
- document.getElementById("istatIcerik").innerHTML=`<div class="istat"><div><b>${tuttu}</b>Tuttu</div><div><b>${yatti}</b>Yattı</div><div><b>%33</b>Başarı</div></div>`;
+  document.getElementById("sonucIcerik").innerHTML=h;
 }
 calistir();
+setInterval(calistir,60000);
 </script></body></html>
