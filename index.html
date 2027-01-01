@@ -155,3 +155,33 @@ yenileBtn.style.background="#dc2626";
 yenileBtn.onclick=()=>{localStorage.removeItem(SABIT_ANAHTAR);location.reload();};
 kutu.before(yenileBtn);
 </script>
+<script>
+(function(){
+const gun=new Date().toLocaleDateString("tr-TR");
+["bankoIcerik","besIcerik","tekIcerik"].forEach(id=>{
+ const kutu=document.getElementById(id);
+ if(!kutu)return;
+ const anahtar="sabit_"+id+"_"+gun;
+ let kayitli=localStorage.getItem(anahtar);
+ let kilit=false;
+ new MutationObserver(()=>{
+  if(kilit)return;
+  if(kayitli){
+   if(kutu.innerHTML!==kayitli){kilit=true;kutu.innerHTML=kayitli;kilit=false;}
+  }else if(kutu.innerHTML.includes("Toplam Oran")){
+   kayitli=kutu.innerHTML;
+   localStorage.setItem(anahtar,kayitli);
+  }
+ }).observe(kutu,{childList:true,subtree:true,characterData:true});
+});
+const btn=document.createElement("button");
+btn.textContent="🔄 SABİTİ SİL, YENİ KUPON YAP";
+btn.style.cssText="width:100%;padding:16px;background:#dc2626;color:#fff;border:0;border-radius:12px;font-size:17px;font-weight:bold;margin:10px 0";
+btn.onclick=()=>{
+ ["bankoIcerik","besIcerik","tekIcerik"].forEach(id=>localStorage.removeItem("sabit_"+id+"_"+gun));
+ location.reload();
+};
+const banko=document.getElementById("banko");
+if(banko)banko.before(btn);
+})();
+</script>
