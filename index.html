@@ -1,26 +1,32 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OranAvcisi</title>
-<style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px}
-h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px}
-pre{white-space:pre-wrap;background:#1e293b;padding:14px;border-radius:12px;font-size:16px;line-height:1.6}
+<style>body{background:linear-gradient(180deg,#0f172a,#14532d);color:#fff;font-family:Arial;padding:16px;min-height:100vh}
+h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;margin:6px 0;font-weight:bold}
+button.kopyala{background:#2563eb}
+pre{white-space:pre-wrap;background:rgba(30,41,59,.92);padding:14px;border-radius:12px;font-size:16px;line-height:1.6}
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px 4px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:14px}
 .menu a.aktif{background:#16a34a}</style></head>
 <body>
 <div class="menu"><a class="aktif" href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a href="takim.html">🎯 Takım 1.5</a><a href="sonuc.html">📋 Sonuçlar</a></div>
 <h1>🎯 OranAvcisi</h1>
 <button onclick="calistir()">KUPONU ÇALIŞTIR</button>
-<pre id="s">Butona bas</pre>
+<button class="kopyala" onclick="kopyala()">📋 KUPONU KOPYALA</button>
+<pre id="s">Yükleniyor...</pre>
 <script>
+function gunYazi(esd){const d=new Date(esd),b=new Date(),y=new Date();y.setDate(y.getDate()+1);
+const ayni=(x,z)=>x.getDate()==z.getDate()&&x.getMonth()==z.getMonth()&&x.getFullYear()==z.getFullYear();
+return (ayni(d,b)?"Bugün":ayni(d,y)?"Yarın":d.toLocaleDateString("tr-TR"))+" "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}
+function kopyala(){navigator.clipboard.writeText(document.getElementById("s").textContent);alert("Kupon kopyalandı ✅")}
 function market(e,mtid,sov){for(const m of (e.MA||[])){if(m.MTID==mtid&&(sov===undefined||m.SOV==sov)){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;return o}}return{}}
 function probs(o){let r={},s=0;for(let k in o){r[k]=1/o[k];s+=r[k]}for(let k in r)r[k]/=s;return r}
-function kupon(b,sec){if(!sec.length)return "\n"+b+"\nBugün uygun maç kalmadı\n";let t=1,p=1,s="\n"+b+"\n";for(const x of sec){t*=x.odd;p*=x.prob;s+=x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.name+" "+x.odd.toFixed(2)+" (%"+Math.round(x.prob*100)+")\n"}return s+"Toplam Oran: "+t.toFixed(2)+" Tutma: %"+(p*100).toFixed(1)+"\n"}
+function kupon(b,sec){if(!sec.length)return "\n"+b+"\nUygun maç kalmadı\n";let t=1,p=1,s="\n"+b+"\n";for(const x of sec){t*=x.odd;p*=x.prob;s+=gunYazi(x.e.ESD)+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.name+" "+x.odd.toFixed(2)+" (%"+Math.round(x.prob*100)+")\n"}return s+"Toplam Oran: "+t.toFixed(2)+" Tutma: %"+(p*100).toFixed(1)+"\n"}
 async function calistir(){
  const el=document.getElementById("s");el.textContent="Bülten çekiliyor...";
  try{
   const d=await (await fetch("bulten.json?v="+Date.now())).json();
-  const now=Date.now();const gun=new Date();gun.setHours(23,59,59,999);
-  let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>now&&e.ESD<=gun.getTime()).sort((a,b)=>a.ESD-b.ESD);
+  const now=Date.now();const son=new Date();son.setDate(son.getDate()+1);son.setHours(23,59,59,999);
+  let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>now&&e.ESD<=son.getTime()).sort((a,b)=>a.ESD-b.ESD);
   let hepsi=[],ust=[];
   for(const e of ea){
    let ms=market(e,1),ou=market(e,12,2.5),ou15=market(e,20,1.5);
@@ -32,11 +38,12 @@ async function calistir(){
   }
   hepsi.sort((a,b)=>b.prob-a.prob);ust.sort((a,b)=>b.prob-a.prob);
   let best={},picks=[];for(const x of hepsi)if(!best[x.e.C]){best[x.e.C]=1;picks.push(x)}
-  let out="Bugün bültende "+ea.length+" maç kaldı\n";
+  let out="Bültende "+ea.length+" maç var (Bugün + Yarın)\n";
   out+=kupon("✅ GÜVENLİ KUPON",picks.slice(0,3));
   out+=kupon("🔥 5 ORAN KUPONU",picks.filter(x=>x.odd>=1.45).slice(0,4));
   out+=kupon("⚽ 2.5 ÜST KUPONU",ust.slice(0,4));
   el.textContent=out+"\nGaranti değildir. +18";
  }catch(err){el.textContent="Bültene ulaşılamadı: "+err.message}
 }
+calistir();
 </script></body></html>
