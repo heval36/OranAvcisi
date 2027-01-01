@@ -5,6 +5,7 @@
 h1{text-align:center}
 select{width:100%;padding:16px;font-size:17px;border-radius:12px;border:0;margin:6px 0}
 button{width:100%;padding:18px;font-size:20px;background:#0284c7;color:#fff;border:0;border-radius:12px;margin:6px 0;font-weight:bold}
+button.tum{background:#7c3aed}
 button.kopyala{background:#2563eb}
 pre{white-space:pre-wrap;background:rgba(30,41,59,.92);padding:14px;border-radius:12px;font-size:17px;line-height:1.7}
 .menu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.menu a{text-align:center;background:#334155;color:#fff;padding:14px 4px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:14px}
@@ -14,6 +15,7 @@ pre{white-space:pre-wrap;background:rgba(30,41,59,.92);padding:14px;border-radiu
 <h1>🔍 MAÇ ANALİZİ</h1>
 <select id="mac"><option>Maçlar yükleniyor...</option></select>
 <button onclick="analiz()">ANALİZ ET</button>
+<button class="tum" onclick="tumAnaliz()">📊 TÜM MAÇLARI ANALİZ ET</button>
 <button class="kopyala" onclick="kopyala()">📋 KOPYALA</button>
 <pre id="s">Maç seç, ANALİZ ET'e bas</pre>
 <script>
@@ -35,43 +37,67 @@ async function yukle(){
   if(maclar.length)analiz();
  }catch(err){document.getElementById("s").textContent="Hata: "+err.message}
 }
+function adaylar(e){
+ let a=[];
+ let ms=market(e,1);
+ if(Object.keys(ms).length>=3){let p=probs(ms);a.push(["MS 1",ms[1],p[1]],["MS 2",ms[3],p[3]])}
+ let ou=market(e,12,2.5);
+ if(Object.keys(ou).length==2){let p=probs(ou);a.push(["2.5 Alt",ou[1],p[1]],["2.5 Üst",ou[2],p[2]])}
+ let ou15=market(e,20,1.5);
+ if(Object.keys(ou15).length==2){let p=probs(ou15);a.push(["1.5 Üst",ou15[2],p[2]])}
+ for(const kod of [38,39,41]){let o=market(e,kod);
+  if(o[1]&&o[2]){let p=probs(o);a.push(["KG Var",o[1],p[1]]);break}
+ }
+ let ev=market(e,28),dep=market(e,29);
+ if(ev[1]&&ev[2]){let p=probs(ev);a.push(["Ev Sahibi 1.5 Üst",ev[2],p[2]])}
+ if(dep[1]&&dep[2]){let p=probs(dep);a.push(["Deplasman 1.5 Üst",dep[2],p[2]])}
+ return a.filter(x=>x[1]>=1.20&&x[1]<=2.10).sort((x,y)=>y[2]-x[2]);
+}
 function analiz(){
  const e=maclar[document.getElementById("mac").value];if(!e)return;
  const saat=new Date(e.ESD).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
  let out="🔍 MAÇ ANALİZİ\n\nBugün "+saat+"\n"+e.HN+" - "+e.AN+"\n\n";
- let adaylar=[];
  let ms=market(e,1);
  if(Object.keys(ms).length>=3){let p=probs(ms);
   out+="🏟️ MAÇ SONUCU\n"+satir("MS 1",ms[1],p[1])+satir("MS X",ms[2],p[2])+satir("MS 2",ms[3],p[3])+"\n";
-  adaylar.push(["MS 1",ms[1],p[1]],["MS 2",ms[3],p[3]]);
  }
  let ou=market(e,12,2.5);
  if(Object.keys(ou).length==2){let p=probs(ou);
   out+="⚽ GOL\n"+satir("2.5 Alt",ou[1],p[1])+satir("2.5 Üst",ou[2],p[2]);
-  adaylar.push(["2.5 Alt",ou[1],p[1]],["2.5 Üst",ou[2],p[2]]);
  }
  let ou15=market(e,20,1.5);
  if(Object.keys(ou15).length==2){let p=probs(ou15);
   out+=satir("1.5 Üst",ou15[2],p[2])+"\n";
-  adaylar.push(["1.5 Üst",ou15[2],p[2]]);
  }
  for(const kod of [38,39,41]){let o=market(e,kod);
   if(o[1]&&o[2]){let p=probs(o);
-   out+="🥅 KG\n"+satir("KG Var",o[1],p[1])+satir("KG Yok",o[2],p[2])+"\n";
-   adaylar.push(["KG Var",o[1],p[1]]);break;
+   out+="🥅 KG\n"+satir("KG Var",o[1],p[1])+satir("KG Yok",o[2],p[2])+"\n";break;
   }
  }
  let ev=market(e,28),dep=market(e,29);
  if(ev[2]||dep[2]){out+="🎯 TAKIM 1.5 ÜST\n";
-  if(ev[1]&&ev[2]){let p=probs(ev);out+=satir("Ev Sahibi 1.5 Üst",ev[2],p[2]);adaylar.push(["Ev Sahibi 1.5 Üst",ev[2],p[2]])}
-  if(dep[1]&&dep[2]){let p=probs(dep);out+=satir("Deplasman 1.5 Üst",dep[2],p[2]);adaylar.push(["Deplasman 1.5 Üst",dep[2],p[2]])}
+  if(ev[1]&&ev[2]){let p=probs(ev);out+=satir("Ev Sahibi 1.5 Üst",ev[2],p[2])}
+  if(dep[1]&&dep[2]){let p=probs(dep);out+=satir("Deplasman 1.5 Üst",dep[2],p[2])}
   out+="\n";
  }
- adaylar=adaylar.filter(a=>a[1]>=1.20&&a[1]<=2.10).sort((a,b)=>b[2]-a[2]);
- if(adaylar.length){const a=adaylar[0];
-  out+="⭐ EN GÜÇLÜ TAHMİN\n"+a[0]+" "+a[1].toFixed(2)+" (%"+Math.round(a[2]*100)+")\n";
- }
+ const a=adaylar(e);
+ if(a.length)out+="⭐ EN GÜÇLÜ TAHMİN\n"+a[0][0]+" "+a[0][1].toFixed(2)+" (%"+Math.round(a[0][2]*100)+")\n";
  document.getElementById("s").textContent=out+"\nGaranti değildir. +18";
+}
+async function tumAnaliz(){
+ const el=document.getElementById("s");
+ let out="📊 TÜM MAÇLARIN ANALİZİ\nBugün "+maclar.length+" maç\n\n";
+ el.textContent=out+"Analiz ediliyor...";
+ for(let i=0;i<maclar.length;i++){
+  const e=maclar[i];
+  const saat=new Date(e.ESD).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+  const a=adaylar(e)[0];
+  out+=(i+1)+". Bugün "+saat+" "+e.HN+" - "+e.AN+"\n";
+  out+=a?"   ⭐ "+a[0]+" "+a[1].toFixed(2)+" (%"+Math.round(a[2]*100)+")\n\n":"   Uygun tahmin yok\n\n";
+  el.textContent=out+"Analiz ediliyor... "+(i+1)+"/"+maclar.length;
+  await new Promise(r=>setTimeout(r,30));
+ }
+ el.textContent=out+"Garanti değildir. +18";
 }
 yukle();
 </script></body></html>
