@@ -4,17 +4,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Test et
+      - uses: actions/checkout@v4
+      - name: Canli alanlari
         run: |
-          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          for url in \
-            "https://api.sofascore.com/api/v1/sport/football/events/live" \
-            "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard" \
-            "https://www.fotmob.com/api/data/matches?date=20270101" \
-            "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=2027-01-01&s=Soccer" \
-            "https://bulten.nesine.com/api/bulten/getlivebultenfull"
-          do
-            echo "=== $url"
-            curl -s -A "$UA" -o /tmp/out.txt -w "HTTP %{http_code} boyut %{size_download}\n" "$url"
-            head -c 300 /tmp/out.txt; echo; echo
-          done
+          python3 - << 'PY'
+          import json
+          d=json.load(open("canli.json"))
+          ea=d.get("sg",{}).get("EA",[])
+          print("toplam canli:",len(ea))
+          for e in ea[:3]:
+              print({k:v for k,v in e.items() if k!="MA"})
+          PY
