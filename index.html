@@ -5,10 +5,10 @@
 h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;margin:6px 0;font-weight:bold}
 button.kopyala{background:#2563eb}
 pre{white-space:pre-wrap;background:rgba(30,41,59,.92);padding:14px;border-radius:12px;font-size:16px;line-height:1.6}
-.menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px 4px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:14px}
+.menu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.menu a{text-align:center;background:#334155;color:#fff;padding:14px 4px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:14px}
 .menu a.aktif{background:#16a34a}</style></head>
 <body>
-<div class="menu"><a class="aktif" href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a href="takim.html">🎯 Takım 1.5</a><a href="sonuc.html">📋 Sonuçlar</a></div>
+<div class="menu"><a class="aktif" href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a href="takim.html">🎯 Takım 1.5</a><a href="banko.html">🏆 Banko</a><a href="canli.html">🔴 Canlı</a><a href="sonuc.html">📋 Sonuçlar</a></div>
 <h1>🎯 OranAvcisi</h1>
 <button onclick="calistir()">KUPONU ÇALIŞTIR</button>
 <button class="kopyala" onclick="kopyala()">📋 KUPONU KOPYALA</button>
@@ -39,6 +39,7 @@ async function calistir(){
   hepsi.sort((a,b)=>b.prob-a.prob);ust.sort((a,b)=>b.prob-a.prob);
   let best={},picks=[];for(const x of hepsi)if(!best[x.e.C]){best[x.e.C]=1;picks.push(x)}
   let out="Bültende "+ea.length+" maç var (Bugün + Yarın)\n";
+  out+=kupon("🏆 BANKO MAÇ",picks.slice(0,1));
   out+=kupon("✅ GÜVENLİ KUPON",picks.slice(0,3));
   out+=kupon("🔥 5 ORAN KUPONU",picks.filter(x=>x.odd>=1.45).slice(0,4));
   out+=kupon("⚽ 2.5 ÜST KUPONU",ust.slice(0,4));
