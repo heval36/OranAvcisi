@@ -133,3 +133,25 @@ async function calistir(){
 calistir();
 setInterval(calistir,60000);
 </script></body></html>
+<script>
+const SABIT_ANAHTAR="sabit_"+location.pathname+"_"+new Date().toLocaleDateString("tr-TR");
+const kutu=document.getElementById("s");
+let kayitli=localStorage.getItem(SABIT_ANAHTAR);
+let kilit=false;
+const gozcu=new MutationObserver(()=>{
+ if(kilit)return;
+ const yazi=kutu.textContent;
+ if(kayitli){
+   if(yazi!==kayitli){kilit=true;kutu.textContent=kayitli;kilit=false;}
+ }else if(yazi.includes("Toplam Oran")){
+   kayitli=yazi;
+   localStorage.setItem(SABIT_ANAHTAR,yazi);
+ }
+});
+gozcu.observe(kutu,{childList:true,characterData:true,subtree:true});
+const yenileBtn=document.createElement("button");
+yenileBtn.textContent="🔄 SABİTİ SİL, YENİ KUPON YAP";
+yenileBtn.style.background="#dc2626";
+yenileBtn.onclick=()=>{localStorage.removeItem(SABIT_ANAHTAR);location.reload();};
+kutu.before(yenileBtn);
+</script>
