@@ -18,27 +18,28 @@ async function calistir(){
   const d=await (await fetch("bulten.json?v="+Date.now())).json();
   const now=Date.now();const gun=new Date();gun.setHours(23,59,59,999);
   let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>now&&e.ESD<=gun.getTime()).sort((a,b)=>a.ESD-b.ESD);
-  let picks=[],kodlar={};
+  let picks=[];
   for(const e of ea){
    for(const m of (e.MA||[])){
-    if(m.SOV!=1.5||m.MTID==20)continue;
+    if(m.SOV!=1.5||![28,29].includes(m.MTID))continue;
     let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;
     if(!o[1]||!o[2])continue;
-    kodlar[m.MTID]=(kodlar[m.MTID]||0)+1;
     const p=(1/o[2])/((1/o[1])+(1/o[2]));
-    if(o[2]>=1.25&&o[2]<=1.90)picks.push({e,odd:o[2],p,kod:m.MTID});
+    if(o[2]>=1.25&&o[2]<=1.90)picks.push({e,odd:o[2],p,kod:m.MTID,taraf:m.MTID==28?"Ev Sahibi":"Deplasman"});
    }
   }
-  if(!picks.length){
-   el.textContent="Takım 1.5 marketi bulunamadı.\nBugün "+ea.length+" maç var.\nBulunan market kodları: "+JSON.stringify(kodlar)+"\nBunun ekran görüntüsünü at.";
-   return;
-  }
+  if(picks.length<2){el.textContent="Bugün uygun takım 1.5 maçı kalmadı.";return}
   picks.sort((a,b)=>b.p-a.p);
-  let sec=[],gorulen={};
-  for(const x of picks){if(!gorulen[x.e.C]){gorulen[x.e.C]=1;sec.push(x)}if(sec.length==2)break}
-  let t=1,p=1,out="Bugün "+ea.length+" maç kaldı\n\n";
-  for(const x of sec){t*=x.odd;p*=x.p;out+=x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> Takım 1.5 Üst "+x.odd.toFixed(2)+" (%"+Math.round(x.p*100)+") [kod "+x.kod+"]\n\n"}
-  el.textContent=out+"Toplam Oran: "+t.toFixed(2)+"\nTutma İhtimali: %"+(p*100).toFixed(1)+"\n\nGaranti değildir. +18";
+  let top=picks.slice(0,30),best=null;
+  for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){
+   if(top[i].e.C==top[j].e.C)continue;
+   let t=top[i].odd*top[j].odd,p=top[i].p*top[j].p;
+   let skor=Math.abs(t-2)-p*0.1;
+   if(!best||skor<best.skor)best={sec:[top[i],top[j]],t,p,skor};
+  }
+  let out="Bugün "+ea.length+" maç kaldı\n\n";
+  for(const x of best.sec)out+=x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.taraf+" 1.5 Üst "+x.odd.toFixed(2)+" (%"+Math.round(x.p*100)+")\n\n";
+  el.textContent=out+"Toplam Oran: "+best.t.toFixed(2)+"\nTutma İhtimali: %"+(best.p*100).toFixed(1)+"\n\nGaranti değildir. +18";
  }catch(err){el.textContent="Hata: "+err.message}
 }
 </script></body></html>
