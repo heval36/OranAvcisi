@@ -14,7 +14,7 @@ h1{text-align:center;font-size:24px}
 .skor{color:#facc15;font-weight:bold;font-size:18px}
 .toplam{font-size:19px;font-weight:bold;margin-top:10px}
 button{width:100%;padding:16px;background:#2563eb;color:#fff;border:0;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px}
-.canli{color:#f87171;font-weight:bold}.tuttu{color:#4ade80;font-weight:bold}.yatti{color:#f87171;font-weight:bold}
+.canli{color:#f87171;font-weight:bold}
 .istat{display:flex;gap:8px;text-align:center}.istat div{flex:1;background:#0f172a;padding:12px;border-radius:10px}.istat b{font-size:22px;display:block}
 </style></head><body>
 <h1>🎯 OranAvcisi<br><small>Geniş Analiz + Canlı</small></h1>
@@ -26,48 +26,56 @@ button{width:100%;padding:16px;background:#2563eb;color:#fff;border:0;border-rad
 <div class="kart" id="sonuc"><div class="baslik">🔴 CANLI SONUÇLAR</div><div id="sonucIcerik">Yükleniyor...</div></div>
 <div class="kart" id="istat"><div class="baslik">📊 İSTATİSTİK</div><div class="istat"><div><b>1</b>Tuttu</div><div><b>2</b>Yattı</div><div><b>%33</b>Başarı</div></div></div>
 <script>
-let canliMap={};
+let espnMaclar=[];
 function kopyala(id){navigator.clipboard.writeText(document.getElementById(id).innerText);alert("Kopyalandı ✅")}
 function saat(esd){return new Date(esd).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}
 function market(e,mtid,sov){for(const m of (e.MA||[])){if(m.MTID==mtid&&(sov===undefined||m.SOV==sov)){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;return o}}return{}}
 function kgMarket(e){for(const m of (e.MA||[])){if([38,39,41].includes(m.MTID)){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;if(o[1]&&o[2])return o}}return{}}
 function probs(o){let r={},s=0;for(let k in o){r[k]=1/o[k];s+=r[k]}for(let k in r)r[k]/=s;return r}
+function norm(s){return (s||"").toLowerCase().replace(/[^a-z]/g,"")}
 function canliSkor(e){
-  let c=canliMap[e.C]||canliMap[e.HN+"-"+e.AN];
-  if(!c)return "";
-  return `<br><span class="skor">🔴 CANLI ${c.M||""}' &nbsp; ${c.HS??0} - ${c.AS??0}</span>`;
+  let h=norm(e.HN),a=norm(e.AN);
+  for(const m of espnMaclar){
+    if(!m.canli)continue;
+    if(h.includes(norm(m.ev).slice(0,5))||norm(m.ev).includes(h.slice(0,5))||a.includes(norm(m.dep).slice(0,5))){
+      return `<br><span class="skor">🔴 CANLI ${m.dakika} &nbsp; ${m.evSkor} - ${m.depSkor}</span>`;
+    }
+  }
+  return "";
 }
 function yaz(liste){if(!liste.length)return "Uygun maç kalmadı";let t=1,h="";for(const m of liste){t*=m.oran;h+=`<div class="mac">Bugün ${saat(m.e.ESD)} ${m.e.HN} - ${m.e.AN}${canliSkor(m.e)}<br><span class="secim">-> ${m.secim} ${m.oran.toFixed(2)} (Güven %${Math.round(m.guven)})</span><br><span class="sebep">${m.sebep}</span></div>`}return h+`<div class="toplam">Toplam Oran: ${t.toFixed(2)}</div>`}
 
 async function calistir(){
-  // CANLI
-  let canliListe=[];
-  try{
-    const c=await (await fetch("canli.json?v="+Date.now())).json();
-    canliListe=(c.sg&&c.sg.EA)||[];
-    for(const e of canliListe){canliMap[e.C]=e;canliMap[e.HN+"-"+e.AN]=e}
-  }catch(e){}
-  // ESPN geniş veri: takım rekoru
-  let espnMap={};
+  espnMaclar=[];let espnMap={};
   try{
     const espn=await (await fetch("espn.json?v="+Date.now())).json();
     for(const ev of (espn.events||[])){
       for(const comp of (ev.competitions||[])){
-        for(const t of (comp.competitors||[])){
-          let ad=(t.team&&t.team.displayName||"").toLowerCase();
+        let evT=(comp.competitors||[]).find(t=>t.homeAway=="home");
+        let depT=(comp.competitors||[]).find(t=>t.homeAway=="away");
+        if(!evT||!depT)continue;
+        let st=comp.status||ev.status||{};
+        espnMaclar.push({
+          ev:evT.team.displayName,dep:depT.team.displayName,
+          evSkor:evT.score??0,depSkor:depT.score??0,
+          dakika:(st.displayClock||"")+(st.type&&st.type.shortDetail?" "+st.type.shortDetail:""),
+          canli:st.type&&st.type.state=="in",
+          bitti:st.type&&st.type.state=="post"
+        });
+        for(const t of [evT,depT]){
           let rec=t.records&&t.records[0]&&t.records[0].summary;
-          if(ad&&rec)espnMap[ad]=rec;
+          if(rec)espnMap[t.team.displayName.toLowerCase()]=rec;
         }
       }
     }
   }catch(e){}
+  let canliSayi=espnMaclar.filter(m=>m.canli).length;
 
   try{
     const d=await (await fetch("bulten.json?v="+Date.now())).json();
-    const now=Date.now(),son=new Date();son.setHours(23,59,59,999);
-    let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD<=son.getTime()).sort((a,b)=>a.ESD-b.ESD);
-    let bugun=ea.filter(e=>new Date(e.ESD).toDateString()==new Date().toDateString());
-    document.getElementById("bilgi").textContent="Bugün "+bugun.length+" maç tarandı • Canlı "+canliListe.length+" maç";
+    const son=new Date();son.setHours(23,59,59,999);
+    let bugun=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD<=son.getTime()&&new Date(e.ESD).toDateString()==new Date().toDateString()).sort((a,b)=>a.ESD-b.ESD);
+    document.getElementById("bilgi").textContent="Bugün "+bugun.length+" maç tarandı • Canlı "+canliSayi+" maç";
     let adaylar=[];
     for(const e of bugun){
       let ms=market(e,1),ou=market(e,12,2.5),ou15=market(e,20,1.5),kg=kgMarket(e);
@@ -86,9 +94,8 @@ async function calistir(){
         if(s.secim=="2.5 Üst"&&pkg[1]&&pkg[1]<0.45){guven-=6;sebep.push("KG düşük, Üst riskli")}
         if(s.secim=="2.5 Alt"&&pkg[1]>0.60){guven-=6;sebep.push("KG yüksek, Alt riskli")}
         if(Math.abs(pms[1]-pms[3])<0.08&&s.secim.startsWith("MS")){guven-=8;sebep.push("Favori yok, MS riskli")}
-        // ESPN rekor eşleşirse geniş analiz
         for(let ad in espnMap){
-          if(e.HN.toLowerCase().includes(ad.split(" ")[0])||e.AN.toLowerCase().includes(ad.split(" ")[0])){
+          if(norm(e.HN).includes(norm(ad).slice(0,5))||norm(e.AN).includes(norm(ad).slice(0,5))){
             sebep.push("ESPN rekor: "+ad+" "+espnMap[ad]);break;
           }
         }
@@ -99,15 +106,15 @@ async function calistir(){
     adaylar.sort((a,b)=>b.guven-a.guven);
     let tekler=[],g={};for(const m of adaylar){if(g[m.e.C])continue;g[m.e.C]=1;tekler.push(m)}
     let havuz=tekler.slice(0,25);
-    let banko=havuz.slice(0,2),enIyi=-999;
+    let banko=havuz.slice(0,2),enIyi=-9999;
     for(let i=0;i<havuz.length;i++)for(let j=i+1;j<havuz.length;j++){
-      let t=havuz[i].oran*havuz[j].oran,puan=(havuz[i].guven+havuz[j].guven)-Math.abs(t-2)*40;
+      let t=havuz[i].oran*havuz[j].oran,puan=(havuz[i].guven+havuz[j].guven)-Math.abs(t-2)*60;
       if(puan>enIyi){enIyi=puan;banko=[havuz[i],havuz[j]]}
     }
-    let kalan=havuz.filter(m=>!banko.includes(m)),bes=kalan.slice(0,4);enIyi=-999;
+    let kalan=havuz.filter(m=>!banko.includes(m)),bes=kalan.slice(0,4);enIyi=-9999;
     for(let i=0;i<kalan.length;i++)for(let j=i+1;j<kalan.length;j++)for(let k=j+1;k<kalan.length;k++)for(let l=k+1;l<kalan.length;l++){
       let sec=[kalan[i],kalan[j],kalan[k],kalan[l]],t=sec.reduce((a,m)=>a*m.oran,1);
-      let puan=sec.reduce((a,m)=>a+m.guven,0)-Math.abs(t-5)*25;
+      let puan=sec.reduce((a,m)=>a+m.guven,0)-Math.abs(t-5)*60;
       if(puan>enIyi){enIyi=puan;bes=sec}
     }
     document.getElementById("bankoIcerik").innerHTML=yaz(banko);
@@ -115,12 +122,12 @@ async function calistir(){
     document.getElementById("tekIcerik").innerHTML=yaz([tekler[0]]);
   }catch(err){document.getElementById("bilgi").textContent="Hata: "+err.message}
 
-  // CANLI LİSTE
-  let futbol=canliListe.filter(e=>e.TYPE==1&&e.HN);
-  let h=futbol.length?"":"Canlı maç yok";
-  for(const e of futbol.slice(0,50)){
-    h+=`<div class="mac"><span class="canli">🔴 ${e.M||""}'</span> ${e.HN} <span class="skor">${e.HS??0} - ${e.AS??0}</span> ${e.AN}</div>`;
-  }
+  let canlilar=espnMaclar.filter(m=>m.canli);
+  let bitenler=espnMaclar.filter(m=>m.bitti);
+  let h="";
+  if(canlilar.length){h+="<b>🔴 Şu an oynanıyor</b>";for(const m of canlilar)h+=`<div class="mac"><span class="canli">🔴 ${m.dakika}</span><br>${m.ev} <span class="skor">${m.evSkor} - ${m.depSkor}</span> ${m.dep}</div>`}
+  else h+="Şu an ESPN'de canlı maç yok";
+  if(bitenler.length){h+="<br><b>✅ Bitenler</b>";for(const m of bitenler.slice(0,30))h+=`<div class="mac">MS ${m.ev} <span class="skor">${m.evSkor} - ${m.depSkor}</span> ${m.dep}</div>`}
   document.getElementById("sonucIcerik").innerHTML=h;
 }
 calistir();
