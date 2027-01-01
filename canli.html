@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canlı Sonuçlar - OranAvcisi</title>
+<style>body{background:linear-gradient(180deg,#450a0a,#14532d);color:#fff;font-family:Arial;padding:16px;min-height:100vh}
+h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#dc2626;color:#fff;border:0;border-radius:12px;margin:6px 0;font-weight:bold}
+pre{white-space:pre-wrap;background:rgba(30,41,59,.92);padding:14px;border-radius:12px;font-size:17px;line-height:1.7}
+.menu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.menu a{text-align:center;background:#334155;color:#fff;padding:14px 4px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:14px}
+.menu a.aktif{background:#dc2626}</style></head>
+<body>
+<div class="menu"><a href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a href="takim.html">🎯 Takım 1.5</a><a href="banko.html">🏆 Banko</a><a class="aktif" href="canli.html">🔴 Canlı</a><a href="sonuc.html">📋 Sonuçlar</a></div>
+<h1>🔴 CANLI SONUÇLAR</h1>
+<button onclick="calistir()">🔄 YENİLE</button>
+<pre id="s">Yükleniyor...</pre>
+<script>
+function saat(esd){return new Date(esd).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}
+function skor(e){
+ if(e.HS!==undefined&&e.AS!==undefined)return e.HS+" - "+e.AS;
+ if(e.SCORE)return e.SCORE;
+ if(e.R)return e.R;
+ return "skor bekleniyor";
+}
+async function calistir(){
+ const el=document.getElementById("s");
+ try{
+  const d=await (await fetch("bulten.json?v="+Date.now())).json();
+  const now=Date.now();
+  let ea=d.sg.EA.filter(e=>e.HN&&e.ESD).sort((a,b)=>a.ESD-b.ESD);
+  let canli=ea.filter(e=>e.ESD<=now&&e.ESD>now-3*60*60*1000);
+  let yaklasan=ea.filter(e=>e.TYPE==1&&e.ESD>now).slice(0,10);
+  let out="Son güncelleme: "+new Date().toLocaleTimeString("tr-TR")+"\n\n🔴 BAŞLAYAN MAÇLAR ("+canli.length+")\n\n";
+  if(!canli.length)out+="Şu an başlayan maç yok.\n\n";
+  for(const e of canli)out+="🔴 "+saat(e.ESD)+" "+e.HN+" - "+e.AN+"\n    Skor: "+skor(e)+"\n\n";
+  out+="⏳ SIRADAKİ MAÇLAR\n\n";
+  for(const e of yaklasan)out+="⏳ "+saat(e.ESD)+" "+e.HN+" - "+e.AN+"\n";
+  el.textContent=out;
+ }catch(err){el.textContent="Hata: "+err.message}
+}
+calistir();setInterval(calistir,60000);
+</script></body></html>
