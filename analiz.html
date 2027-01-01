@@ -24,6 +24,7 @@ function kopyala(){navigator.clipboard.writeText(document.getElementById("s").te
 function market(e,mtid,sov){for(const m of (e.MA||[])){if(m.MTID==mtid&&(sov===undefined||m.SOV==sov)){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;return o}}return{}}
 function probs(o){let r={},s=0;for(let k in o){r[k]=1/o[k];s+=r[k]}for(let k in r)r[k]/=s;return r}
 function satir(ad,odd,p){return ad+": "+(odd?odd.toFixed(2):"-")+" (%"+Math.round(p*100)+")\n"}
+function poisson(k,l){let f=1;for(let i=2;i<=k;i++)f*=i;return Math.exp(-l)*Math.pow(l,k)/f}
 async function yukle(){
  try{
   const d=await (await fetch("bulten.json?v="+Date.now())).json();
@@ -53,36 +54,64 @@ function adaylar(e){
  if(dep[1]&&dep[2]){let p=probs(dep);a.push(["Deplasman 1.5 Üst",dep[2],p[2]])}
  return a.filter(x=>x[1]>=1.20&&x[1]<=2.10).sort((x,y)=>y[2]-x[2]);
 }
-function analiz(){
+async function formCek(ad){
+ try{
+  const temiz=ad.replace(/\b(FC|SC|Utd|United|City)\b/gi,"").trim();
+  for(const ara of [ad,temiz]){
+   const d=await (await fetch("https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t="+encodeURIComponent(ara))).json();
+   const takim=(d.teams||[]).find(t=>t.strSport=="Soccer")||(d.teams||[])[0];
+   if(!takim)continue;
+   const d2=await (await fetch("https://www.thesportsdb.com/api/v1/json/3/eventslast.php?id="+takim.idTeam)).json();
+   const maclar2=(d2.results||[]).filter(m=>m.intHomeScore!==null&&m.intAwayScore!==null);
+   if(!maclar2.length)continue;
+   let g=0,b=0,m=0,at=0,ye=0,kg=0,ust=0;
+   for(const x of maclar2){
+    const evMi=x.idHomeTeam==takim.idTeam;
+    const a=+(evMi?x.intHomeScore:x.intAwayScore), y=+(evMi?x.intAwayScore:x.intHomeScore);
+    at+=a;ye+=y;if(a>y)g++;else if(a==y)b++;else m++;
+    if(x.intHomeScore>0&&x.intAwayScore>0)kg++;
+    if(+x.intHomeScore+ +x.intAwayScore>=3)ust++;
+   }
+   const n=maclar2.length;
+   return {ad:takim.strTeam,n,g,b,m,at:at/n,ye:ye/n,kg:kg/n,ust:ust/n};
+  }
+ }catch(err){}
+ return null;
+}
+async function analiz(){
  const e=maclar[document.getElementById("mac").value];if(!e)return;
+ const el=document.getElementById("s");
  const saat=new Date(e.ESD).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
  let out="🔍 MAÇ ANALİZİ\n\nBugün "+saat+"\n"+e.HN+" - "+e.AN+"\n\n";
  let ms=market(e,1);
  if(Object.keys(ms).length>=3){let p=probs(ms);
-  out+="🏟️ MAÇ SONUCU\n"+satir("MS 1",ms[1],p[1])+satir("MS X",ms[2],p[2])+satir("MS 2",ms[3],p[3])+"\n";
- }
- let ou=market(e,12,2.5);
- if(Object.keys(ou).length==2){let p=probs(ou);
-  out+="⚽ GOL\n"+satir("2.5 Alt",ou[1],p[1])+satir("2.5 Üst",ou[2],p[2]);
- }
- let ou15=market(e,20,1.5);
- if(Object.keys(ou15).length==2){let p=probs(ou15);
-  out+=satir("1.5 Üst",ou15[2],p[2])+"\n";
- }
- for(const kod of [38,39,41]){let o=market(e,kod);
-  if(o[1]&&o[2]){let p=probs(o);
-   out+="🥅 KG\n"+satir("KG Var",o[1],p[1])+satir("KG Yok",o[2],p[2])+"\n";break;
-  }
- }
- let ev=market(e,28),dep=market(e,29);
- if(ev[2]||dep[2]){out+="🎯 TAKIM 1.5 ÜST\n";
-  if(ev[1]&&ev[2]){let p=probs(ev);out+=satir("Ev Sahibi 1.5 Üst",ev[2],p[2])}
-  if(dep[1]&&dep[2]){let p=probs(dep);out+=satir("Deplasman 1.5 Üst",dep[2],p[2])}
-  out+="\n";
+  out+="🏟️ MAÇ SONUCU (oran)\n"+satir("MS 1",ms[1],p[1])+satir("MS X",ms[2],p[2])+satir("MS 2",ms[3],p[3])+"\n";
  }
  const a=adaylar(e);
- if(a.length)out+="⭐ EN GÜÇLÜ TAHMİN\n"+a[0][0]+" "+a[0][1].toFixed(2)+" (%"+Math.round(a[0][2]*100)+")\n";
- document.getElementById("s").textContent=out+"\nGaranti değildir. +18";
+ if(a.length)out+="⭐ ORANA GÖRE EN GÜÇLÜ\n"+a[0][0]+" "+a[0][1].toFixed(2)+" (%"+Math.round(a[0][2]*100)+")\n\n";
+ el.textContent=out+"📈 Form verisi çekiliyor...";
+ const ev=await formCek(e.HN), dep=await formCek(e.AN);
+ if(!ev||!dep){
+  el.textContent=out+"📈 FORM\nVeri bulunamadı. Bu lig küçük olabilir.\n\nGaranti değildir. +18";
+  return;
+ }
+ out+="📈 FORM (son maçlar)\n";
+ out+=ev.ad+": "+ev.g+"G "+ev.b+"B "+ev.m+"M, attığı "+ev.at.toFixed(1)+", yediği "+ev.ye.toFixed(1)+"\n";
+ out+=dep.ad+": "+dep.g+"G "+dep.b+"B "+dep.m+"M, attığı "+dep.at.toFixed(1)+", yediği "+dep.ye.toFixed(1)+"\n\n";
+ const evGol=(ev.at+dep.ye)/2, depGol=(dep.at+ev.ye)/2, toplam=evGol+depGol;
+ const ustP=1-poisson(0,toplam)-poisson(1,toplam)-poisson(2,toplam);
+ const kgP=(1-poisson(0,evGol))*(1-poisson(0,depGol));
+ const ev15=1-poisson(0,evGol)-poisson(1,evGol);
+ const dep15=1-poisson(0,depGol)-poisson(1,depGol);
+ out+="🧮 BİZİM HESABIMIZ\n";
+ out+="Beklenen gol: "+evGol.toFixed(1)+" - "+depGol.toFixed(1)+"\n";
+ out+="2.5 Üst: %"+Math.round(ustP*100)+"\n";
+ out+="KG Var: %"+Math.round(kgP*100)+"\n";
+ out+="Ev Sahibi 1.5 Üst: %"+Math.round(ev15*100)+"\n";
+ out+="Deplasman 1.5 Üst: %"+Math.round(dep15*100)+"\n\n";
+ let ou=market(e,12,2.5);
+ if(ou[2])out+=(ustP>1/ou[2]?"💎 2.5 Üst oranı değerli görünüyor\n":"2.5 Üst oranı değerli değil\n");
+ el.textContent=out+"\nGaranti değildir. +18";
 }
 async function tumAnaliz(){
  const el=document.getElementById("s");
