@@ -1,19 +1,26 @@
-name: bulten
+name: Bulten Guncelle
 on:
-  workflow_dispatch:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  cek:
+  bulten:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: curl -s -A "Mozilla/5.0" "https://cdnbulten.nesine.com/api/bulten/getprebultenfull" -o bulten.json
-      - run: |
-          git config user.name "bot"
-          git config user.email "bot@bot.com"
-          git add bulten.json
-          git commit -m "bulten" || exit 0
+      - name: Bulten ve canli cek
+        run: |
+          curl -s --compressed "https://bulten.nesine.com/api/bulten/getprebultenfull" -o bulten.json
+          curl -s --compressed "https://bulten.nesine.com/api/bulten/getlivebultenfull" -o canli.json
+          curl -s "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard" -o 【entity-espn¦canonical_name=ESPN】.json
+          ls -lh bulten.json canli.json 【entity-espn¦canonical_name=ESPN】.json
+          head -c 200 canli.json; echo
+      - name: Kaydet
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add bulten.json canli.json 【entity-espn¦canonical_name=ESPN】.json
+          git diff --cached --quiet || git commit -m "bulten canli espn guncelle"
           git push
