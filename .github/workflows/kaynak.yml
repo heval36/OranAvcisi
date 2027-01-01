@@ -5,13 +5,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Canli alanlari
+      - name: ESPN durumlari
         run: |
           python3 - << 'PY'
-          import json
-          d=json.load(open("canli.json"))
-          ea=d.get("sg",{}).get("EA",[])
-          print("toplam canli:",len(ea))
-          for e in ea[:3]:
-              print({k:v for k,v in e.items() if k!="MA"})
+          import json,collections
+          d=json.load(open("espn.json"))
+          ev=d.get("events",[])
+          print("toplam espn mac:",len(ev))
+          c=collections.Counter()
+          for e in ev:
+              st=e.get("status",{}).get("type",{})
+              c[(st.get("state"),st.get("shortDetail"))]+=1
+          print(c)
+          for e in ev[:5]:
+              print(e.get("date"),e.get("name"),e.get("status"))
           PY
