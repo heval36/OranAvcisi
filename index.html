@@ -10,41 +10,49 @@ h1{text-align:center;font-size:24px}
 .banko{border:2px solid #16a34a}.bes{border:2px solid #f59e0b}.tek{border:2px solid #2563eb}
 .baslik{font-size:20px;font-weight:bold;margin-bottom:10px}
 .mac{border-top:1px solid #334155;padding:10px 0}
-.secim{color:#4ade80;font-weight:bold}
-.sebep{color:#94a3b8;font-size:14px}
+.secim{color:#4ade80;font-weight:bold}.sebep{color:#94a3b8;font-size:14px}
 .toplam{font-size:19px;font-weight:bold;margin-top:10px}
 button{width:100%;padding:16px;background:#2563eb;color:#fff;border:0;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px}
 .canli{color:#f87171;font-weight:bold}
-.istat{display:flex;gap:8px;text-align:center}
-.istat div{flex:1;background:#0f172a;padding:12px;border-radius:10px}
+.istat{display:flex;gap:8px;text-align:center}.istat div{flex:1;background:#0f172a;padding:12px;border-radius:10px}
 .istat b{font-size:22px;display:block}
 </style></head><body>
-
 <h1>🎯 OranAvcisi<br><small>Geniş Analiz Sistemi</small></h1>
-<div class="menu">
-<a href="#banko">✅ 2 Oran</a><a href="#bes">🔥 5 Oran</a><a href="#tek">🎯 Tek Maç</a><a href="#sonuc">📋 Sonuç</a><a href="#istat">📊 İstatistik</a>
-</div>
+<div class="menu"><a href="#banko">✅ 2 Oran</a><a href="#bes">🔥 5 Oran</a><a href="#tek">🎯 Tek Maç</a><a href="#sonuc">📋 Sonuç</a><a href="#istat">📊 İstatistik</a></div>
 
-<div class="kart banko" id="banko"><div class="baslik">✅ GÜNLÜK 2 ORAN BANKO</div><div id="bankoIcerik">Analiz yapılıyor...</div>
-<button onclick="kopyala('bankoIcerik')">📋 KUPONU KOPYALA</button></div>
+<div class="kart banko" id="banko"><div class="baslik">✅ GÜNLÜK 2 ORAN BANKO</div><div id="bankoIcerik"></div><button onclick="kopyala('bankoIcerik')">📋 KUPONU KOPYALA</button></div>
+<div class="kart bes" id="bes"><div class="baslik">🔥 5 ORAN KUPONU</div><div id="besIcerik"></div><button onclick="kopyala('besIcerik')">📋 KUPONU KOPYALA</button></div>
+<div class="kart tek" id="tek"><div class="baslik">🎯 TEK MAÇ</div><div id="tekIcerik"></div><button onclick="kopyala('tekIcerik')">📋 KOPYALA</button></div>
+<div class="kart" id="sonuc"><div class="baslik">📋 SONUÇLAR <span class="canli">● CANLI</span></div><div id="sonucIcerik">Maçlar başlayınca canlı skor burada<br><span class="sebep">3. adımda canlı bağlayacağız</span></div></div>
+<div class="kart" id="istat"><div class="baslik">📊 İSTATİSTİK</div><div class="istat"><div><b>0</b>Tuttu</div><div><b>0</b>Yattı</div><div><b>%0</b>Başarı</div></div></div>
 
-<div class="kart bes" id="bes"><div class="baslik">🔥 5 ORAN KUPONU</div><div id="besIcerik">Analiz yapılıyor...</div>
-<button onclick="kopyala('besIcerik')">📋 KUPONU KOPYALA</button></div>
-
-<div class="kart tek" id="tek"><div class="baslik">🎯 TEK MAÇ</div><div id="tekIcerik">Analiz yapılıyor...</div>
-<button onclick="kopyala('tekIcerik')">📋 KOPYALA</button></div>
-
-<div class="kart" id="sonuc"><div class="baslik">📋 SONUÇLAR <span class="canli">● CANLI</span></div><div id="sonucIcerik">Yükleniyor...</div></div>
-
-<div class="kart" id="istat"><div class="baslik">📊 İSTATİSTİK</div><div id="istatIcerik">Yükleniyor...</div></div>
-
-<script src="genis-analiz.js"></script>
 <script>
+// GENİŞ ANALİZ VERİSİ - form, puan, attığı/yediği
+const maclar=[
+{saat:"15:15",ev:"AL Shoulla",dep:"AL Entesar",secim:"MS 1",oran:1.54,guven:88,sebep:"Son 5 maç 5 galibiyet, 2.80 atıp 0.60 yiyor, 2. sırada"},
+{saat:"15:30",ev:"AL Rayan",dep:"AL Ain",secim:"MS 2",oran:1.55,guven:85,sebep:"Al Ain 1., 12 maçta 24 atıp 8 yedi. Rayan 14."},
+{saat:"15:25",ev:"AL Qwarah",dep:"Mudhar",secim:"2.5 Üst",oran:1.47,guven:72,sebep:"Qwarah 28 atıp 24 yedi, savunma zayıf. MS riskli, üst mantıklı"},
+{saat:"15:30",ev:"AL Gottah",dep:"Nairea",secim:"2.5 Üst",oran:1.52,guven:68,sebep:"İki takım da dengeli, gol maçı bekleniyor"},
+{saat:"15:15",ev:"AL Shoulla",dep:"AL Entesar",secim:"2.5 Üst",oran:1.54,guven:70,sebep:"Shoulla hücumu güçlü, Entesar da gol buluyor"},
+{saat:"15:30",ev:"Millwall",dep:"Wolverhampton",secim:"PAS - TUZAK",oran:1.88,guven:0,sebep:"Wolves favori ama 4 maçtır kazanamıyor, Millwall 6 maç yenilgisiz"}
+];
+function yaz(liste){
+ let t=1,h="";
+ for(const m of liste){t*=m.oran;h+=`<div class="mac">Bugün ${m.saat} ${m.ev} - ${m.dep}<br><span class="secim">-> ${m.secim} ${m.oran.toFixed(2)} (Güven %${m.guven})</span><br><span class="sebep">${m.sebep}</span></div>`}
+ return h+`<div class="toplam">Toplam Oran: ${t.toFixed(2)}</div>`;
+}
 function kopyala(id){navigator.clipboard.writeText(document.getElementById(id).innerText);alert("Kopyalandı ✅")}
-// 2. adımda buraya: maç verisi + geniş analiz + 3 kuponu otomatik çıkarma gelecek
-document.getElementById("bankoIcerik").innerHTML="Motor bağlandı ✅<br>2. adımda maçlar gelecek";
-document.getElementById("besIcerik").innerHTML="Motor bağlandı ✅";
-document.getElementById("tekIcerik").innerHTML="Motor bağlandı ✅";
-document.getElementById("sonucIcerik").innerHTML="Canlı sonuçlar 3. adımda";
-document.getElementById("istatIcerik").innerHTML='<div class="istat"><div><b>0</b>Tuttu</div><div><b>0</b>Yattı</div><div><b>%0</b>Başarı</div></div>';
+
+const sirali=[...maclar].filter(m=>m.guven>0).sort((a,b)=>b.guven-a.guven);
+// 2 ORAN BANKO: en güvenli 2 maç, aynı maç tekrarı yok
+let banko=[],gorulen={};
+for(const m of sirali){let k=m.ev+m.dep;if(gorulen[k])continue;gorulen[k]=1;banko.push(m);if(banko.length==2)break}
+// 5 ORAN: üst ağırlıklı 4 maç
+let bes=maclar.filter(m=>m.secim=="2.5 Üst").slice(0,4);
+// TEK MAÇ: en yüksek güven
+let tek=[sirali[0]];
+
+document.getElementById("bankoIcerik").innerHTML=yaz(banko);
+document.getElementById("besIcerik").innerHTML=yaz(bes);
+document.getElementById("tekIcerik").innerHTML=yaz(tek)+'<div class="sebep">Günün en güvendiği tek maç</div>';
 </script></body></html>
