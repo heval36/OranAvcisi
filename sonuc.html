@@ -1,178 +1,32 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="icon.png">
 <title>Sonuçlar - OranAvcisi</title>
-<style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px}h1{text-align:center}
-.menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
-.menu a.aktif{background:#16a34a}
-button{width:100%;padding:16px;font-size:18px;color:#fff;border:0;border-radius:12px;margin-top:8px;font-weight:bold}
-#tema{background:#334155;padding:12px;font-size:17px}#oto{background:#0891b2}#eski{background:#f97316}
-.kart{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #facc15;line-height:1.6;white-space:pre-wrap;word-break:break-word}
-.kart.tuttu{border-top-color:#16a34a;background:#123524}.kart.tutmadi{border-top-color:#dc2626;background:#3b1212}
-.ist{background:#1e293b;border-radius:14px;padding:14px;margin:14px 0;border-top:6px solid #3b82f6;text-align:center;line-height:1.7}
-.buyuk{font-size:34px;font-weight:bold;color:#facc15}.tarih{font-size:19px;font-weight:bold}.durum{font-weight:bold;font-size:18px}
-.seri{font-size:20px;font-weight:bold;margin-top:6px}
-.butonlar{display:flex;gap:8px;margin-top:10px}.butonlar button{flex:1;padding:14px;font-size:17px;margin-top:0}
-.yesil{background:#16a34a}.kirmizi{background:#dc2626}.gri{background:#475569}
-body.acik{background:#f1f5f9;color:#0f172a}body.acik .kart,body.acik .ist{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-body.acik .kart.tuttu{background:#dcfce7}body.acik .kart.tutmadi{background:#fee2e2}body.acik .buyuk{color:#ca8a04}
-body.acik .menu a{background:#e2e8f0;color:#0f172a}body.acik .menu a.aktif{background:#16a34a;color:#fff}body.acik #tema{background:#e2e8f0;color:#0f172a}</style></head>
+<style>body{background:#0f172a;color:#fff;font-family:Arial;padding:16px}
+h1{text-align:center}.k{background:#1e293b;padding:14px;border-radius:12px;margin:12px 0;line-height:1.7;font-size:17px}
+.g{color:#4ade80}.r{color:#f87171}.b{color:#facc15}
+.t{color:#4ade80;font-weight:bold;font-size:19px}
+.y{color:#f87171;font-weight:bold;font-size:19px}
+.s{color:#facc15;font-weight:bold;font-size:19px}
+.menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px 4px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:14px}
+.menu a.aktif{background:#16a34a}</style></head>
 <body>
-<div class="menu"><a href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a class="aktif" href="sonuc.html">📋 Sonuçlar</a></div>
-<button id="tema" onclick="temaDegistir()">☀️ AÇIK TEMA</button>
-<h1>📋 Sonuçlar</h1>
-<button id="oto" onclick="otoKontrol(true)">🤖 OTOMATİK KONTROL</button>
-<button id="eski" onclick="eskiEkle()">➕ 31.12 KUPONLARINI EKLE</button>
-<div id="ist"></div><div id="s"></div>
-<script>
-function temaAcikMi(){var t=localStorage.getItem("tema");if(t)return t=="acik";var s=new Date().getHours();return s>=7&&s<19}
-function temaUygula(){var a=temaAcikMi();document.body.className=a?"acik":"";document.getElementById("tema").textContent=a?"🌙 KOYU TEMA":"☀️ AÇIK TEMA"}
-function temaDegistir(){localStorage.setItem("tema",temaAcikMi()?"koyu":"acik");temaUygula()}
-temaUygula();
-function golBildir(m,s){
- if(navigator.vibrate)navigator.vibrate([300,100,300,100,500]);
- document.title="⚽ GOL! "+m.ev+" "+s.ev+"-"+s.dep+" "+m.deplasman;
-}
-function listeAl(){try{return JSON.parse(localStorage.getItem("kuponlar")||"[]")}catch(e){return[]}}
-function listeYaz(l){localStorage.setItem("kuponlar",JSON.stringify(l))}
-function konfeti(){var c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);var x=c.getContext("2d"),r=["#16a34a","#facc15","#dc2626","#3b82f6","#f97316"],p=[],i;for(i=0;i<160;i++)p.push({x:Math.random()*c.width,y:-Math.random()*c.height/2,vy:2+Math.random()*4,vx:-2+Math.random()*4,renk:r[i%5]});var bas=Date.now();(function ciz(){x.clearRect(0,0,c.width,c.height);p.forEach(function(q){q.y+=q.vy;q.x+=q.vx;x.fillStyle=q.renk;x.fillRect(q.x,q.y,8,12)});if(Date.now()-bas<3000)requestAnimationFrame(ciz);else c.remove()})()}
-function temizle(ad){return ad.replace(/^AL\s+/i,"Al ").replace(/\./g,"").replace(/\s+/g," ").trim()}
-function iso(t){var p=(t||"").split(".");return p.length==3?p[2]+"-"+p[1]+"-"+p[0]:""}
-function norm(ad){return (ad||"").toLowerCase().replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9 ]/g," ").replace(/\bfc\b/g,"").replace(/\s+/g," ").trim()}
-var mackolikCache={};
-async function mackolikSkor(m){
- var tarih=(m.tarih||"").replace(/\./g,"/");
- if(!tarih)return null;
- try{
-  if(!mackolikCache[tarih]){
-   var cevap=await fetch("https://vd.mackolik.com/livedata?group=0&date="+tarih);
-   mackolikCache[tarih]=await cevap.json();
-  }
-  var veri=mackolikCache[tarih];
-  var ev1=norm(m.ev).split(" ")[0],dep1=norm(m.deplasman).split(" ")[0];
-  var bulunan=null;
-  (function gez(x){
-   if(bulunan)return;
-   if(Array.isArray(x)){
-    if(typeof x[2]=="string"&&typeof x[4]=="string"&&norm(x[2]).indexOf(ev1)>=0&&norm(x[4]).indexOf(dep1)>=0){bulunan=x;return}
-    x.forEach(gez);
-   }else if(x&&typeof x=="object"){Object.keys(x).forEach(function(k){gez(x[k])})}
-  })(veri);
-  if(!bulunan)return null;
-  var kod=bulunan[5],yazi=String(bulunan[6]||""),skorYazi=String(bulunan[7]||"");
-  var es=skorYazi.match(/(\d+)\s*-\s*(\d+)/);
-  var ev=es?+es[1]:0,dep=es?+es[2]:0;
-  if(yazi=="MS"||kod==4||kod==13)return {ev:ev,dep:dep,canli:false,dakika:""};
-  if(kod==1||kod==3||kod==5||kod==20)return {ev:ev,dep:dep,canli:true,dakika:yazi?yazi+"'":""};
-  return null;
- }catch(err){return null}
-}
-async function espnSkor(m){
- var tarih=iso(m.tarih).replace(/-/g,"");
- if(!tarih)return null;
- try{
-  var d=await (await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates="+tarih+"&limit=500")).json();
-  var ev1=norm(m.ev).split(" ")[0],dep1=norm(m.deplasman).split(" ")[0];
-  var olaylar=d.events||[];
-  for(var i=0;i<olaylar.length;i++){
-   var comp=(olaylar[i].competitions||[])[0];if(!comp)continue;
-   var takimlar=comp.competitors||[];
-   var ev=takimlar.filter(function(x){return x.homeAway=="home"})[0];
-   var dep=takimlar.filter(function(x){return x.homeAway=="away"})[0];
-   if(!ev||!dep)continue;
-   if(norm(ev.team.displayName).indexOf(ev1)<0||norm(dep.team.displayName).indexOf(dep1)<0)continue;
-   var durum=(comp.status&&comp.status.type&&comp.status.type.state)||"";
-   if(durum=="pre")return null;
-   return {ev:+ev.score,dep:+dep.score,canli:durum=="in",dakika:(comp.status&&comp.status.displayClock)||""};
-  }
-  return null;
- }catch(err){return null}
-}
-async function sportsdbSkor(m){
- var url="https://www.thesportsdb.com/api/v1/json/3/searchevents.php?e="+encodeURIComponent(temizle(m.ev)+"_vs_"+temizle(m.deplasman));
- try{var d=await (await fetch(url)).json();
-  var aday=(d.event||[]).filter(function(e){return e.intHomeScore!==null&&e.intAwayScore!==null});
-  var e=aday.filter(function(e){return e.dateEvent==iso(m.tarih)})[0]||aday[aday.length-1];
-  if(e){
-   var bugun=new Date().toISOString().slice(0,10);
-   var bitmis=["FT","AET","PEN","Match Finished"].indexOf(e.strStatus)>=0||e.dateEvent<bugun;
-   var canli=!bitmis&&e.dateEvent==bugun;
-   if(bitmis||canli)return {ev:+e.intHomeScore,dep:+e.intAwayScore,canli:canli,dakika:e.strProgress||""};
-  }
- }catch(err){}
- return null;
-}
-async function skorBul(m){
- var sonuclar=await Promise.all([mackolikSkor(m),espnSkor(m),sportsdbSkor(m)]);
- var adaylar=sonuclar.filter(function(s){return s});
- if(!adaylar.length)return null;
- adaylar.sort(function(a,b){
-  var fark=(b.ev+b.dep)-(a.ev+a.dep);
-  if(fark)return fark;
-  return (a.canli?1:0)-(b.canli?1:0);
- });
- return adaylar[0];
-}
-function tuttuMu(secim,s){var t=s.ev+s.dep;
- if(secim=="MS 1")return s.ev>s.dep;if(secim=="MS 2")return s.dep>s.ev;
- if(secim=="2.5 Üst")return t>2;if(secim=="2.5 Alt")return t<3;
- if(secim=="1.5 Üst")return t>1;if(secim=="KG Var")return s.ev>0&&s.dep>0;
- if(secim=="KG Yok")return s.ev==0||s.dep==0;return null}
-async function otoKontrol(bilgi){
- var btn=document.getElementById("oto");btn.textContent="🤖 SKORLAR ÇEKİLİYOR...";
- mackolikCache={};
- var liste=listeAl(),degisen=0,yeni=false;
- for(var i=0;i<liste.length;i++){var k=liste[i];
-  if(k.durum!="bekliyor"||!k.maclar||!k.maclar.length)continue;
-  var hepsi=true,yatti=false;
-  for(var j=0;j<k.maclar.length;j++){var m=k.maclar[j],s=await skorBul(m);
-   if(!s){hepsi=false;continue}
-   var eski=(m.skor||"").match(/(\d+)-(\d+)/);
-   if(eski&&(s.ev+s.dep)>(+eski[1]+ +eski[2]))golBildir(m,s);
-   m.skor=s.ev+"-"+s.dep+(s.canli?" 🔴 CANLI"+(s.dakika?" "+s.dakika:""):"");
-   if(s.canli){hepsi=false;continue}
-   var sonuc=tuttuMu(m.secim,s);
-   if(sonuc===false)yatti=true;if(sonuc!==true)hepsi=false;}
-  if(yatti){k.durum="tutmadi";degisen++}else if(hepsi){k.durum="tuttu";degisen++;yeni=true}}
- listeYaz(liste);btn.textContent="🤖 OTOMATİK KONTROL";goster();
- if(yeni)konfeti();
- if(bilgi)alert(degisen?degisen+" kupon işaretlendi ✅":"İşaretlenecek kupon yok.\nCanlı skorlar kartlarda görünür 🔴");
-}
-function eskiEkle(){
- var liste=listeAl(),eklendi=false;
- function varMi(y){return liste.some(function(k){return (k.metin||"").indexOf(y)>=0})}
- if(!varMi("31.12 Güvenli")){liste.push({tarih:"31.12.2026",metin:"31.12 Güvenli Kupon 2.23\nAl Ittihad - Al Taawoun -> MS 1\nSonuç: 2-2 (90+7 gol iptal)",durum:"tutmadi"});eklendi=true}
- if(!varMi("31.12 5 Oran")){liste.push({tarih:"31.12.2026",metin:"31.12 5 Oran Kuponu 4.61\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst",durum:"bekliyor",maclar:[{ev:"Tivoli Gardens",deplasman:"Tru Juice",secim:"2.5 Üst",tarih:"31.12.2026"}]});eklendi=true}
- if(!varMi("31.12 KG Var")){liste.push({tarih:"31.12.2026",metin:"31.12 KG Var Kuponu 4.39\nAL Ettifaq - AL Fayha 2-1 -> KG Var ✅\nAmmanford - Trefelin 1-3 -> KG Var ✅\nAL Khlood - AL Hazem 1-3 -> KG Var ✅\nAL Ittihad - AL Taawoun 2-2 -> KG Var ✅",durum:"tuttu"});eklendi=true}
- if(!varMi("31.12 Üst Kuponu")){liste.unshift({tarih:"31.12.2026",metin:"31.12 Üst Kuponu 5.37 - TEK MAÇA KALDI ⏳\nAL Ettifaq - AL Fayha 2-1 -> 2.5 Üst ✅\nAmmanford - Trefelin 1-3 -> 2.5 Üst ✅\nAL Khlood - AL Hazem 1-3 -> 2.5 Üst ✅\nAL Ittihad - AL Taawoun 2-2 -> 2.5 Üst ✅\nTivoli Gardens - Tru Juice 23:00 -> 2.5 Üst ⏳",durum:"bekliyor",maclar:[{ev:"Tivoli Gardens",deplasman:"Tru Juice",secim:"2.5 Üst",tarih:"31.12.2026"}]});eklendi=true}
- if(!eklendi){alert("Zaten ekli ✅");return}
- listeYaz(liste);goster();
-}
-function seriYazi(liste){
- var biten=liste.filter(function(k){return k.durum!="bekliyor"});
- if(!biten.length)return "";
- var ilk=biten[0].durum,sayi=0;
- for(var i=0;i<biten.length;i++){if(biten[i].durum==ilk)sayi++;else break}
- if(ilk=="tuttu")return '<div class="seri">🔥 '+sayi+' kupon üst üste tuttu!</div>';
- return '<div class="seri">❄️ '+sayi+' kupon üst üste yattı, seri yakında döner</div>';
-}
-function goster(){
- var liste=listeAl();
- var tuttu=liste.filter(function(k){return k.durum=="tuttu"}).length;
- var tutmadi=liste.filter(function(k){return k.durum=="tutmadi"}).length;
- var bekliyor=liste.filter(function(k){return k.durum=="bekliyor"}).length;
- var biten=tuttu+tutmadi,yuzde=biten?Math.round(tuttu/biten*100):0;
- document.getElementById("ist").innerHTML='<div class="ist">📊 <b>BAŞARI</b><br><span class="buyuk">%'+yuzde+'</span><br>✅ '+tuttu+' tuttu &nbsp; ❌ '+tutmadi+' tutmadı &nbsp; ⏳ '+bekliyor+' bekliyor<br>Toplam '+liste.length+' kupon'+seriYazi(liste)+'</div>';
- if(!liste.length){document.getElementById("s").innerHTML='<div class="kart">Henüz kayıt yok.</div>';return}
- document.getElementById("s").innerHTML=liste.map(function(k,i){
-  var yazi=k.durum=="tuttu"?"✅ TUTTU":k.durum=="tutmadi"?"❌ TUTMADI":"⏳ BEKLİYOR";
-  var skorlar=(k.maclar||[]).filter(function(m){return m.skor}).map(function(m){return "\n⚽ "+m.ev+" - "+m.deplasman+": "+m.skor}).join("");
-  return '<div class="kart '+k.durum+'"><div class="tarih">📅 '+k.tarih+'</div><div class="durum">'+yazi+'</div>'+String(k.metin||"")+skorlar+
-  '<div class="butonlar"><button class="yesil" onclick="isaretle('+i+',\'tuttu\')">✅ Tuttu</button><button class="kirmizi" onclick="isaretle('+i+',\'tutmadi\')">❌ Tutmadı</button><button class="gri" onclick="sil('+i+')">🗑 Sil</button></div></div>';
- }).join("");
-}
-function isaretle(i,d){var l=listeAl();l[i].durum=d;listeYaz(l);goster();if(d=="tuttu")konfeti()}
-function sil(i){var l=listeAl();l.splice(i,1);listeYaz(l);goster()}
-goster();otoKontrol(false);
-setInterval(function(){otoKontrol(false)},60000);
-</script></body></html>
+<div class="menu"><a href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a href="takim.html">🎯 Takım 1.5</a><a class="aktif" href="sonuc.html">📋 Sonuçlar</a></div>
+<h1>📋 SONUÇLAR</h1>
+<div class="k"><b>31.12.2026 - KG VAR - 4.39 oran</b><br>
+<span class="g">✅ Al Ettifaq - Al Fayha 2-1</span><br>
+<span class="g">✅ Ammanford - Trefelin 1-3</span><br>
+<span class="g">✅ Al Khlood - Al Hazem 1-3</span><br>
+<span class="g">✅ Al Ittihad - Al Taawoun 1-1</span><br>
+<span class="t">SONUÇ: TUTTU ✅</span></div>
+<div class="k"><b>31.12.2026 - GÜVENLİ - 2.23 oran</b><br>
+<span class="g">✅ Cartagines - Saprissa 1-1 (2.5 Alt)</span><br>
+<span class="g">✅ Team Cairo - Dayrout 3-2 (MS 1)</span><br>
+<span class="b">⏳ Al Ittihad - Al Taawoun (MS 1)</span><br>
+<span class="s">SONUÇ: BEKLİYOR ⏳</span></div>
+<div class="k"><b>31.12.2026 - 5 ORAN - 4.61 oran</b><br>
+<span class="g">✅ Sohar - Saham 1-1 (2.5 Alt)</span><br>
+<span class="g">✅ Ammanford - Trefelin 1-3 (2.5 Üst)</span><br>
+<span class="g">✅ Cardiff Met. - Barry Town 4-0 (2.5 Üst)</span><br>
+<span class="b">⏳ Tivoli Gardens - Tru Juice 23:00 (2.5 Üst)</span><br>
+<span class="s">SONUÇ: BEKLİYOR ⏳</span></div>
+</body></html>
