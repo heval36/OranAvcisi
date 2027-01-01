@@ -1,45 +1,50 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Takım 1.5 Üst - OranAvcisi</title>
-<style>body{background:#0b1f14;color:#fff;font-family:Arial;padding:16px}
-h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px}
-pre{white-space:pre-wrap;background:#123524;padding:14px;border-radius:12px;font-size:17px;line-height:1.6}
+<style>body{background:linear-gradient(180deg,#1e1b4b,#14532d);color:#fff;font-family:Arial;padding:16px;min-height:100vh}
+h1{text-align:center}button{width:100%;padding:18px;font-size:20px;background:#16a34a;color:#fff;border:0;border-radius:12px;margin:6px 0;font-weight:bold}
+button.kopyala{background:#2563eb}
+pre{white-space:pre-wrap;background:rgba(30,41,59,.92);padding:14px;border-radius:12px;font-size:17px;line-height:1.6}
 .menu{display:flex;gap:8px}.menu a{flex:1;text-align:center;background:#334155;color:#fff;padding:14px 4px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:14px}
 .menu a.aktif{background:#16a34a}</style></head>
 <body>
 <div class="menu"><a href="index.html">🏠 Kuponlar</a><a href="kg.html">⚽ KG Var</a><a class="aktif" href="takim.html">🎯 Takım 1.5</a><a href="sonuc.html">📋 Sonuçlar</a></div>
 <h1>🎯 TAKIM 1.5 ÜST</h1>
 <button onclick="calistir()">KUPONU ÇALIŞTIR</button>
-<pre id="s">Butona bas</pre>
+<button class="kopyala" onclick="kopyala()">📋 KUPONU KOPYALA</button>
+<pre id="s">Yükleniyor...</pre>
 <script>
+function gunYazi(esd){const d=new Date(esd),b=new Date(),y=new Date();y.setDate(y.getDate()+1);
+const ayni=(x,z)=>x.getDate()==z.getDate()&&x.getMonth()==z.getMonth()&&x.getFullYear()==z.getFullYear();
+return (ayni(d,b)?"Bugün":ayni(d,y)?"Yarın":d.toLocaleDateString("tr-TR"))+" "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}
+function kopyala(){navigator.clipboard.writeText(document.getElementById("s").textContent);alert("Kupon kopyalandı ✅")}
+function market(e,mtid){for(const m of (e.MA||[])){if(m.MTID==mtid){let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;return o}}return{}}
 async function calistir(){
  const el=document.getElementById("s");el.textContent="Bülten çekiliyor...";
  try{
   const d=await (await fetch("bulten.json?v="+Date.now())).json();
-  const now=Date.now();const gun=new Date();gun.setHours(23,59,59,999);
-  let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>now&&e.ESD<=gun.getTime()).sort((a,b)=>a.ESD-b.ESD);
+  const now=Date.now();const son=new Date();son.setDate(son.getDate()+1);son.setHours(23,59,59,999);
+  let ea=d.sg.EA.filter(e=>e.TYPE==1&&e.HN&&e.ESD>now&&e.ESD<=son.getTime()).sort((a,b)=>a.ESD-b.ESD);
   let picks=[];
   for(const e of ea){
-   for(const m of (e.MA||[])){
-    if(m.SOV!=1.5||![28,29].includes(m.MTID))continue;
-    let o={};for(const x of (m.OCA||[]))if(x.O>1)o[x.N]=x.O;
-    if(!o[1]||!o[2])continue;
+   for(const [kod,ad] of [[28,"Ev Sahibi 1.5 Üst"],[29,"Deplasman 1.5 Üst"]]){
+    const o=market(e,kod);if(!o[1]||!o[2])continue;
     const p=(1/o[2])/((1/o[1])+(1/o[2]));
-    if(o[2]>=1.25&&o[2]<=1.90)picks.push({e,odd:o[2],p,kod:m.MTID,taraf:m.MTID==28?"Ev Sahibi":"Deplasman"});
+    if(o[2]>=1.25&&o[2]<=1.90)picks.push({e,odd:o[2],p,name:ad});
    }
   }
-  if(picks.length<2){el.textContent="Bugün uygun takım 1.5 maçı kalmadı.";return}
-  picks.sort((a,b)=>b.p-a.p);
-  let top=picks.slice(0,30),best=null;
-  for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){
-   if(top[i].e.C==top[j].e.C)continue;
-   let t=top[i].odd*top[j].odd,p=top[i].p*top[j].p;
-   let skor=Math.abs(t-2)-p*0.1;
-   if(!best||skor<best.skor)best={sec:[top[i],top[j]],t,p,skor};
+  if(picks.length<2){el.textContent="Takım 1.5 maçı kalmadı.";return}
+  picks.sort((a,b)=>b.p-a.p);picks=picks.slice(0,40);
+  let enIyi=null,enFark=999;
+  for(let i=0;i<picks.length;i++)for(let j=i+1;j<picks.length;j++){
+   if(picks[i].e.C==picks[j].e.C)continue;
+   const t=picks[i].odd*picks[j].odd,f=Math.abs(t-2.00);
+   if(f<enFark){enFark=f;enIyi=[picks[i],picks[j]]}
   }
-  let out="Bugün "+ea.length+" maç kaldı\n\n";
-  for(const x of best.sec)out+=x.e.T+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.taraf+" 1.5 Üst "+x.odd.toFixed(2)+" (%"+Math.round(x.p*100)+")\n\n";
-  el.textContent=out+"Toplam Oran: "+best.t.toFixed(2)+"\nTutma İhtimali: %"+(best.p*100).toFixed(1)+"\n\nGaranti değildir. +18";
+  let t=1,p=1,out="Bültende "+ea.length+" maç var (Bugün + Yarın)\n\n🎯 TAKIM 1.5 ÜST KUPONU\n\n";
+  for(const x of enIyi){t*=x.odd;p*=x.p;out+=gunYazi(x.e.ESD)+" "+x.e.HN+" - "+x.e.AN+"\n -> "+x.name+" "+x.odd.toFixed(2)+" (%"+Math.round(x.p*100)+")\n\n"}
+  el.textContent=out+"Toplam Oran: "+t.toFixed(2)+"\nTutma İhtimali: %"+(p*100).toFixed(1)+"\n\nGaranti değildir. +18";
  }catch(err){el.textContent="Hata: "+err.message}
 }
+calistir();
 </script></body></html>
